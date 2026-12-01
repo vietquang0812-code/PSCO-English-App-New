@@ -657,7 +657,7 @@
 
     async function playSegmentMemorize(seg, label, loopForever, startStep = 0) {
       stopAllAudio();
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
+      if (!window.AndroidTTS && !('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
       const plan = buildMemorizePlan(seg);
       const token = appState.audioToken;
       appState.isPlaying = true;
@@ -681,7 +681,7 @@
       document.getElementById('stopAudioBtn').classList.remove('hidden');
       document.getElementById('barPauseResumeBtn').classList.remove('hidden');
 
-      const hasViVoice = window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi'));
+      const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
       const badge = document.getElementById('ankiRepeatBadge');
       let firstPass = true;
 
@@ -782,7 +782,7 @@
     // 5-Step Story Playback (EN -> VI -> EN -> Chunks -> 3-word shadowing)
     async function playSegmentFiveStep(seg, label, loopForever) {
       stopAllAudio();
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
+      if (!window.AndroidTTS && !('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
       const token = appState.audioToken;
       appState.isPlaying = true;
       appState.keepAlwaysOn = loopForever;
@@ -800,7 +800,7 @@
       document.getElementById('playbackBar').classList.remove('hidden');
       document.getElementById('stopAudioBtn').classList.remove('hidden');
 
-      const hasViVoice = window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi'));
+      const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
 
       while (token === appState.audioToken) {
         setActiveStepPill(1);
@@ -838,7 +838,7 @@
     // A.J. Hoge Mini-Story Q&A Playback (Question -> Pause 5s -> Answer -> Pause, with Play/Pause & Headset support)
     async function playMiniStoryQA(qaList, label, loopForever, segId = '', startIndex = 0) {
       stopAllAudio();
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
+      if (!window.AndroidTTS && !('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
       const token = appState.audioToken;
       appState.isPlaying = true;
       appState.isPaused = false;
@@ -938,7 +938,7 @@
     // Anki 10x Playback (EN -> VI -> Repeat 10x -> Example EN + VI -> Loop)
     async function playAnkiAudio(phrase, vi, exEn, exVi, loopForever) {
       stopAllAudio();
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
+      if (!window.AndroidTTS && !('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
       const token = appState.audioToken;
       appState.isPlaying = true;
       appState.keepAlwaysOn = loopForever;
@@ -954,7 +954,7 @@
       document.getElementById('playbackBar').classList.remove('hidden');
       document.getElementById('stopAudioBtn').classList.remove('hidden');
 
-      const hasViVoice = window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi'));
+      const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
       const badge = document.getElementById('ankiRepeatBadge');
 
       while (token === appState.audioToken) {
@@ -993,7 +993,7 @@
 
     async function playVocabGroupAnki(group, loopForever, startIdx = 0) {
       stopAllAudio();
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
+      if (!window.AndroidTTS && !('speechSynthesis' in window)) { showToast('Trình duyệt chưa hỗ trợ giọng nói.'); return; }
       const token = appState.audioToken;
       appState.isPlaying = true;
       appState.isPaused = false;
@@ -1014,7 +1014,7 @@
       document.getElementById('stopAudioBtn').classList.remove('hidden');
       document.getElementById('barPauseResumeBtn').classList.remove('hidden');
 
-      const hasViVoice = window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi'));
+      const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
       const badge = document.getElementById('ankiRepeatBadge');
       let firstPass = true;
 
@@ -1632,7 +1632,7 @@
       if (!document.hidden && appState.isPlaying) { requestWakeLock(); if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); }
     });
 
-    if ('speechSynthesis' in window) { populateVoiceDropdown(); window.speechSynthesis.onvoiceschanged = populateVoiceDropdown; }
+    if (window.AndroidTTS) { const sel = document.getElementById('voiceSelect'); if (sel) sel.innerHTML = '<option value="android">🎙️ Giọng Android Hệ thống</option>'; } else if ('speechSynthesis' in window) { populateVoiceDropdown(); window.speechSynthesis.onvoiceschanged = populateVoiceDropdown; }
     document.getElementById('voiceSelect').addEventListener('change', (e) => { appState.selectedVoiceURI = e.target.value; showToast('Đã đổi giọng đọc!'); });
     document.getElementById('testVoiceBtn').addEventListener('click', () => { stopAllAudio(); const tok = appState.audioToken; speakUtterance('Captain, is the emergency fire pump working properly right now?', 'en-US', appState.speechRate, tok); });
     updateAnkiStats();
