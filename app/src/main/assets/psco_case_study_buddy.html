@@ -42,10 +42,24 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
-          <button id="rateSlowBtn" type="button" class="px-2 py-1 rounded-md text-xs font-medium bg-teal-700 text-white">0.75x</button>
-          <button id="rateNormalBtn" type="button" class="px-2 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white">1.0x</button>
-        </div>
+        <select id="speedSelect" class="bg-slate-800 border border-slate-700 text-teal-300 text-xs rounded-lg px-2 py-1.5" aria-label="Tốc độ đọc">
+          <option value="0.45">⚡ 0.45x (Rất chậm)</option>
+          <option value="0.50">⚡ 0.50x</option>
+          <option value="0.58">⚡ 0.58x</option>
+          <option value="0.65">⚡ 0.65x</option>
+          <option value="0.70">⚡ 0.70x</option>
+          <option value="0.75" selected>⚡ 0.75x (Mặc định)</option>
+          <option value="0.85">⚡ 0.85x</option>
+          <option value="1.00">⚡ 1.00x (Chuẩn)</option>
+          <option value="1.15">⚡ 1.15x</option>
+          <option value="1.25">⚡ 1.25x</option>
+        </select>
+        <select id="pitchSelect" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs rounded-lg px-2 py-1.5" aria-label="Tông giọng">
+          <option value="0.65">🎵 Nam trầm sâu (0.65)</option>
+          <option value="0.76" selected>🎵 Nam trầm ấm (0.76)</option>
+          <option value="0.86">🎵 Nam vừa (0.86)</option>
+          <option value="0.98">🎵 Tự nhiên (0.98)</option>
+        </select>
         <select id="pauseGapSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5" aria-label="Thời gian ngắt quãng">
           <option value="1500">Nghỉ 1.5s</option>
           <option value="2500" selected>Nghỉ 2.5s</option>
@@ -64,6 +78,7 @@
         <button data-tab="cases" type="button" class="nav-tab tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📘</span> 30 Case Studies (A.J. Hoge)</button>
         <button data-tab="anki" type="button" class="nav-tab tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>🃏</span> Anki Cụm từ (<span id="ankiDueBadge">0</span>)</button>
         <button data-tab="vocab" type="button" class="nav-tab tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📚</span> Nhóm Từ vựng (5 từ/nhóm)</button>
+        <button data-tab="stats" type="button" class="nav-tab tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📊</span> Timeline &amp; Thống kê</button>
       </nav>
     </div>
   </header>
@@ -100,6 +115,20 @@
         <span id="stepPill5" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">5. Đọc 3 từ</span>
       </div>
       <button id="barStopBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">⏹ Dừng</button>
+    </div>
+  </div>
+
+  <!-- Daily Under-Goal Alert Banner -->
+  <div id="goalAlertBanner" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-950">
+      <div class="flex items-center gap-2 font-semibold">
+        <span>⚠️</span>
+        <span id="goalAlertText">Hôm nay bạn chưa học đủ thời gian mục tiêu!</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="goalAlertGoStatsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Xem Timeline</button>
+        <button id="goalAlertDismissBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-medium">Ẩn hôm nay</button>
+      </div>
     </div>
   </div>
 
@@ -153,6 +182,106 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 4: TIMELINE, DAILY STUDY TRACKER, REMINDERS & CHARTS -->
+    <section id="tab-stats" class="hidden space-y-5">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-teal-800">🎯 Thời gian học hôm nay</div>
+          <div class="flex items-baseline justify-between">
+            <span id="statTodayStudy" class="text-2xl font-bold text-slate-900">0 phút</span>
+            <span id="statTodayGoalLabel" class="text-xs font-semibold text-slate-500">/ 30 phút</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="statTodayProgressBar" class="h-full bg-teal-600 rounded-full transition-all" style="width:0%"></div>
+          </div>
+          <div id="statTodayStatus" class="text-[11px] font-medium text-amber-700">Còn thiếu 30 phút để đạt mục tiêu</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">📱 Thời gian mở app hôm nay</div>
+          <div id="statTodayAppTime" class="text-2xl font-bold text-slate-900">0 phút</div>
+          <p class="text-[11px] text-slate-500">Tự động tính tổng thời gian bạn mở và tương tác với ứng dụng trong ngày.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">📅 Tổng tuần này (7 ngày)</div>
+          <div id="statWeekTotal" class="text-2xl font-bold text-slate-900">0 phút</div>
+          <div id="statWeekDaysHit" class="text-xs font-semibold text-emerald-700">0 / 7 ngày đạt mục tiêu</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700">🗓️ Tháng này &amp; Chuỗi ngày</div>
+          <div id="statMonthTotal" class="text-2xl font-bold text-slate-900">0 phút</div>
+          <div id="statStreak" class="text-xs font-semibold text-amber-800">🔥 Chuỗi liên tiếp: 0 ngày</div>
+        </div>
+      </div>
+
+      <!-- Reminder & Goal Settings + Manual Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">⏰ Cài đặt Mục tiêu &amp; Cảnh báo nhắc học</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1 block">
+              <span class="font-semibold text-slate-700">Mục tiêu học mỗi ngày:</span>
+              <select id="goalMinutesSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900">
+                <option value="15">15 phút / ngày</option>
+                <option value="20">20 phút / ngày</option>
+                <option value="30" selected>30 phút / ngày</option>
+                <option value="45">45 phút / ngày</option>
+                <option value="60">60 phút / ngày</option>
+                <option value="90">90 phút / ngày</option>
+              </select>
+            </label>
+            <label class="space-y-1 block">
+              <span class="font-semibold text-slate-700">Giờ nhắc học hàng ngày:</span>
+              <input id="reminderTimeInput" type="time" value="20:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="font-semibold text-slate-700">Giờ cảnh báo nếu chưa đủ:</span>
+              <input id="alertTimeInput" type="time" value="21:30" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900" />
+            </label>
+            <div class="flex items-end">
+              <button id="saveGoalSettingsBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold transition">💾 Lưu cài đặt</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+            <button id="exportGoalIcsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">📅 Đặt lịch nhắc trên điện thoại (.ics)</button>
+            <button id="addManualStudyBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">+ Cộng 10 phút tự ôn</button>
+          </div>
+        </div>
+
+        <!-- Weekly / Monthly Frequency Chart Module -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">📈 Biểu đồ Tần suất học tập</h3>
+              <p id="chartSubtitle" class="text-xs text-slate-500">Số phút học thực tế từng ngày so với mục tiêu</p>
+            </div>
+            <div class="flex bg-slate-100 p-1 rounded-xl">
+              <button id="chartModeWeekBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white transition">Tuần (7 ngày)</button>
+              <button id="chartModeMonthBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 transition">Tháng (30 ngày)</button>
+            </div>
+          </div>
+          <div id="studyChartContainer" class="pt-2"></div>
+          <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 pt-1">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đạt mục tiêu</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Chưa đủ mục tiêu</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-rose-500 inline-block"></span> Mức mục tiêu/ngày</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Timeline Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">🕒 Timeline học tập hôm nay</h3>
+          <span id="timelineDateBadge" class="text-xs font-semibold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200"></span>
+        </div>
+        <div id="timelineList" class="space-y-2"></div>
+      </div>
+    </section>
   </main>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transition"></div>
@@ -196,6 +325,8 @@
       caseSearch: '',
       selectedVoiceURI: '',
       speechRate: 0.75,
+      basePitch: 0.76,
+      androidVoiceName: '',
       pauseGapMs: 2500,
       isPlaying: false,
       isPaused: false,
@@ -406,9 +537,22 @@
 
     async function waitIfPaused(token) {
       while (appState.isPaused && token === appState.audioToken) {
-        await new Promise(r => setTimeout(r, 150));
+        await nativeSleepStep(200);
       }
       return token === appState.audioToken;
+    }
+
+    function nativeSleepStep(stepMs) {
+      return new Promise(resolve => {
+        if (window.AndroidTTS && typeof window.AndroidTTS.sleep === 'function') {
+          const sid = 'slp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const safety = setTimeout(() => { delete window._androidTtsCallbacks[sid]; resolve(); }, stepMs + 1500);
+          window._androidTtsCallbacks[sid] = () => { clearTimeout(safety); resolve(); };
+          window.AndroidTTS.sleep(sid, stepMs);
+        } else {
+          setTimeout(resolve, stepMs);
+        }
+      });
     }
 
     async function sleepMs(ms, token) {
@@ -419,8 +563,8 @@
           if (!(await waitIfPaused(token))) return false;
         }
         if (appState.skipDelta) return true;
-        const step = Math.min(150, ms - elapsed);
-        await new Promise(r => setTimeout(r, step));
+        const step = Math.min(250, ms - elapsed);
+        await nativeSleepStep(step);
         elapsed += step;
       }
       return token === appState.audioToken;
@@ -476,14 +620,15 @@
         if (token !== appState.audioToken) { resolve(false); return; }
         if (window.AndroidTTS) {
           const trimmed = text.trim();
-          let pitch = 0.78;
+          const bp = appState.basePitch || 0.76;
+          let pitch = bp;
           let adjRate = rate;
           if (lang.startsWith('en')) {
-            if (trimmed.endsWith('?')) { pitch = 0.86; adjRate = Math.max(0.5, rate * 0.95); }
-            else if (trimmed.endsWith('!')) { pitch = 0.76; adjRate = Math.max(0.5, rate * 0.92); }
-          } else { pitch = 0.85; }
+            if (trimmed.endsWith('?')) { pitch = Math.min(1.2, bp + 0.08); adjRate = Math.max(0.42, rate * 0.95); }
+            else if (trimmed.endsWith('!')) { pitch = Math.max(0.55, bp - 0.03); adjRate = Math.max(0.42, rate * 0.92); }
+          } else { pitch = Math.min(1.1, bp + 0.08); }
           const uttId = 'utt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-          const safetyMs = Math.max(4500, text.length * 160);
+          const safetyMs = Math.max(6000, text.length * 220);
           const timer = setTimeout(() => {
             delete window._androidTtsCallbacks[uttId];
             resolve(token === appState.audioToken ? (appState.isPaused ? 'paused' : true) : false);
@@ -492,7 +637,7 @@
             clearTimeout(timer);
             resolve(token === appState.audioToken ? (appState.isPaused ? 'paused' : true) : false);
           };
-          window.AndroidTTS.speak(uttId, text, lang, adjRate, pitch);
+          window.AndroidTTS.speak(uttId, text, lang, adjRate, pitch, appState.androidVoiceName || '');
           return;
         }
         if (!('speechSynthesis' in window)) { resolve(false); return; }
@@ -509,13 +654,13 @@
         const trimmed = text.trim();
         if (lang.startsWith('en')) {
           if (trimmed.endsWith('?')) {
-            u.pitch = 0.86;
+            u.pitch = Math.min(1.2, (appState.basePitch || 0.76) + 0.08);
             u.rate = Math.max(0.65, rate * 0.95);
           } else if (trimmed.endsWith('!')) {
-            u.pitch = 0.76;
+            u.pitch = Math.max(0.55, (appState.basePitch || 0.76) - 0.03);
             u.rate = Math.max(0.65, rate * 0.92);
           } else {
-            u.pitch = 0.78;
+            u.pitch = appState.basePitch || 0.76;
             u.rate = rate;
           }
         } else {
@@ -1599,8 +1744,242 @@
       showToast('Đã tải file nhắc lịch .ics!');
     }
 
+    // ==================== STUDY TIMELINE, TRACKER & CHARTS ====================
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatClockHHMM(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatDurationVi(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      if (mins >= 60) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${h} giờ ${m} phút`;
+      }
+      if (mins > 0) return `${mins} phút ${secs > 0 ? secs + 's' : ''}`.trim();
+      return `${secs} giây`;
+    }
+
+    function initStudyTracker() {
+      const saved = loadStorage('psco_study_tracker_v1', null);
+      if (saved && saved.days) return saved;
+      return {
+        goalMinutes: 30,
+        reminderTime: '20:00',
+        alertTime: '21:30',
+        dismissedAlertDate: '',
+        notifiedReminderDate: '',
+        notifiedAlertDate: '',
+        days: {},
+        sessions: []
+      };
+    }
+
+    const studyTracker = initStudyTracker();
+    let chartMode = 'week';
+    let currentLiveSessionId = null;
+
+    function ensureTodayStats() {
+      const key = getLocalDateKey();
+      if (!studyTracker.days[key]) {
+        studyTracker.days[key] = { studySec: 0, appSec: 0 };
+      }
+      return { key, day: studyTracker.days[key] };
+    }
+
+    function saveStudyTracker() {
+      saveStorage('psco_study_tracker_v1', studyTracker);
+    }
+
+    function getActiveStudyLabel() {
+      const c = CASES.find(x => x.id === appState.activeCaseId) || CASES[0];
+      if (appState.activeMemSegId) return `🧠 Học thuộc Case #${c.num}`;
+      if (appState.activeQaSegId) return `🗣️ Luyện 10 Q&A Case #${c.num}`;
+      if (appState.activeVocabPlayGroupId) return `📚 Nhóm Từ vựng (${appState.activeVocabPlayGroupId.replace('vg_', 'Nhóm ')})`;
+      if (appState.activeTab === 'anki') return `🃏 Ôn thẻ Anki SM-2`;
+      return `🎧 Nghe bài Case #${c.num}`;
+    }
+
+    function checkRemindersAndGoalAlert() {
+      const { key, day } = ensureTodayStats();
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const studyMins = Math.floor(day.studySec / 60);
+      const goalMins = Number(studyTracker.goalMinutes) || 30;
+      const missing = Math.max(0, goalMins - studyMins);
+
+      if (studyTracker.reminderTime && hhmm >= studyTracker.reminderTime && studyTracker.notifiedReminderDate !== key && missing > 0) {
+        studyTracker.notifiedReminderDate = key;
+        saveStudyTracker();
+        showToast(`⏰ Đến giờ học (${studyTracker.reminderTime})! Hôm nay cần thêm ${missing} phút.`);
+      }
+
+      const banner = document.getElementById('goalAlertBanner');
+      const alertText = document.getElementById('goalAlertText');
+      if (!banner || !alertText) return;
+
+      if (studyTracker.alertTime && hhmm >= studyTracker.alertTime && missing > 0 && studyTracker.dismissedAlertDate !== key) {
+        alertText.textContent = `Cảnh báo (${studyTracker.alertTime}): Hôm nay bạn mới học ${studyMins}/${goalMins} phút (còn thiếu ${missing} phút so với mục tiêu)!`;
+        banner.classList.remove('hidden');
+        if (studyTracker.notifiedAlertDate !== key) {
+          studyTracker.notifiedAlertDate = key;
+          saveStudyTracker();
+          showToast(`⚠️ Bạn còn thiếu ${missing} phút học hôm nay!`);
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    let trackerTickCount = 0;
+    setInterval(() => {
+      const { key, day } = ensureTodayStats();
+      if (!document.hidden) {
+        day.appSec += 1;
+      }
+      if (appState.isPlaying && !appState.isPaused) {
+        day.studySec += 1;
+        const nowTsVal = Date.now();
+        const label = getActiveStudyLabel();
+        let sess = currentLiveSessionId ? studyTracker.sessions.find(s => s.id === currentLiveSessionId) : null;
+        if (!sess || sess.date !== key || (nowTsVal - sess.endTs) > 120000 || sess.label !== label) {
+          currentLiveSessionId = 'ses_' + nowTsVal;
+          sess = { id: currentLiveSessionId, date: key, startTs: nowTsVal, endTs: nowTsVal, durationSec: 1, label };
+          studyTracker.sessions.unshift(sess);
+          if (studyTracker.sessions.length > 250) studyTracker.sessions.length = 250;
+        } else {
+          sess.endTs = nowTsVal;
+          sess.durationSec += 1;
+        }
+      } else {
+        currentLiveSessionId = null;
+      }
+      trackerTickCount += 1;
+      if (trackerTickCount % 5 === 0) {
+        saveStudyTracker();
+        checkRemindersAndGoalAlert();
+        if (appState.activeTab === 'stats') renderStatsTab();
+      }
+    }, 1000);
+
+    function renderStudyChart() {
+      const container = document.getElementById('studyChartContainer');
+      if (!container) return;
+      const goalMins = Number(studyTracker.goalMinutes) || 30;
+      const numDays = chartMode === 'week' ? 7 : 30;
+      const items = [];
+      const today = new Date();
+      for (let i = numDays - 1; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = getLocalDateKey(d);
+        const stat = studyTracker.days[key] || { studySec: 0, appSec: 0 };
+        const mins = Math.round(stat.studySec / 60);
+        const label = chartMode === 'week'
+          ? ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth()+1)
+          : String(d.getDate());
+        items.push({ key, label, mins, appMins: Math.round(stat.appSec / 60) });
+      }
+      const maxVal = Math.max(goalMins * 1.2, ...items.map(x => x.mins), 30);
+      const goalPct = Math.min(96, Math.round((goalMins / maxVal) * 100));
+
+      container.innerHTML = `
+        <div class="relative h-48 border-b border-l border-slate-200 pt-4 pb-1 px-1 flex items-end gap-${chartMode === 'week' ? '2' : '1'}">
+          <div class="absolute left-0 right-0 border-t-2 border-dashed border-rose-400 pointer-events-none z-10" style="bottom: ${goalPct}%">
+            <span class="absolute right-1 -top-4 text-[10px] font-bold text-rose-600 bg-white/90 px-1 rounded">${goalMins}p</span>
+          </div>
+          ${items.map(it => {
+            const hPct = it.mins > 0 ? Math.max(4, Math.round((it.mins / maxVal) * 100)) : 2;
+            const barColor = it.mins >= goalMins ? 'bg-emerald-500 hover:bg-emerald-600' : (it.mins > 0 ? 'bg-amber-400 hover:bg-amber-500' : 'bg-slate-200');
+            return `
+              <div class="flex-1 h-full flex flex-col justify-end items-center group relative" title="${it.key}: Học ${it.mins} phút · Mở app ${it.appMins} phút">
+                ${chartMode === 'week' || it.mins > 0 ? `<span class="text-[10px] font-bold text-slate-600 mb-0.5">${it.mins > 0 ? it.mins : ''}</span>` : ''}
+                <div class="w-full rounded-t-md ${barColor} transition-all" style="height: ${hPct}%"></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex gap-${chartMode === 'week' ? '2' : '1'} px-1 mt-1.5">
+          ${items.map((it, idx) => `
+            <div class="flex-1 text-center text-[10px] text-slate-500 font-medium truncate">${chartMode === 'week' ? it.label : (idx % 3 === 0 || idx === items.length - 1 ? it.label : '')}</div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderStatsTab() {
+      const { key, day } = ensureTodayStats();
+      const goalMins = Number(studyTracker.goalMinutes) || 30;
+      const studyMins = Math.floor(day.studySec / 60);
+      const pct = Math.min(100, Math.round((studyMins / goalMins) * 100));
+      const missing = Math.max(0, goalMins - studyMins);
+
+      document.getElementById('statTodayStudy').textContent = `${studyMins} phút`;
+      document.getElementById('statTodayGoalLabel').textContent = `/ ${goalMins} phút (${pct}%)`;
+      document.getElementById('statTodayProgressBar').style.width = `${pct}%`;
+      document.getElementById('statTodayProgressBar').className = `h-full rounded-full transition-all ${missing === 0 ? 'bg-emerald-500' : 'bg-teal-600'}`;
+      document.getElementById('statTodayStatus').textContent = missing === 0 ? '🎉 Đã hoàn thành mục tiêu hôm nay!' : `Còn thiếu ${missing} phút để đạt mục tiêu`;
+      document.getElementById('statTodayStatus').className = `text-[11px] font-semibold ${missing === 0 ? 'text-emerald-700' : 'text-amber-700'}`;
+      document.getElementById('statTodayAppTime').textContent = formatDurationVi(day.appSec);
+
+      const today = new Date();
+      let weekSec = 0, weekHit = 0, monthSec = 0, streak = 0, streakBroken = false;
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dk = getLocalDateKey(d);
+        const sec = (studyTracker.days[dk]?.studySec) || 0;
+        const m = Math.floor(sec / 60);
+        monthSec += sec;
+        if (i < 7) {
+          weekSec += sec;
+          if (m >= goalMins) weekHit += 1;
+        }
+        if (!streakBroken) {
+          if (m >= goalMins) streak += 1;
+          else if (i > 0) streakBroken = true;
+        }
+      }
+      document.getElementById('statWeekTotal').textContent = `${Math.floor(weekSec / 60)} phút`;
+      document.getElementById('statWeekDaysHit').textContent = `${weekHit} / 7 ngày đạt mục tiêu`;
+      document.getElementById('statMonthTotal').textContent = `${Math.floor(monthSec / 60)} phút`;
+      document.getElementById('statStreak').textContent = `🔥 Chuỗi liên tiếp: ${streak} ngày`;
+
+      document.getElementById('goalMinutesSelect').value = String(goalMins);
+      document.getElementById('reminderTimeInput').value = studyTracker.reminderTime || '20:00';
+      document.getElementById('alertTimeInput').value = studyTracker.alertTime || '21:30';
+      document.getElementById('timelineDateBadge').textContent = `Hôm nay (${key})`;
+
+      renderStudyChart();
+
+      const todaySessions = studyTracker.sessions.filter(s => s.date === key);
+      const tlEl = document.getElementById('timelineList');
+      if (!todaySessions.length) {
+        tlEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Chưa có phiên nghe/học nào hôm nay. Hãy bấm phát một bài Case Study hoặc Từ vựng để hệ thống tự ghi Timeline!</div>`;
+      } else {
+        tlEl.innerHTML = todaySessions.map(s => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono font-semibold">${formatClockHHMM(s.startTs)} – ${formatClockHHMM(s.endTs)}</span>
+              <span class="font-bold text-slate-800">${s.label}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 font-bold">${formatDurationVi(s.durationSec)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
     function renderCurrentTab() {
-      ['cases', 'anki', 'vocab'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== appState.activeTab));
+      ['cases', 'anki', 'vocab', 'stats'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== appState.activeTab));
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === appState.activeTab;
         btn.className = `nav-tab ${active ? 'tab-active' : 'tab-inactive'} px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5`;
@@ -1608,13 +1987,20 @@
       if (appState.activeTab === 'cases') renderCasesTab();
       if (appState.activeTab === 'anki') renderAnkiTab();
       if (appState.activeTab === 'vocab') renderVocabTab();
+      if (appState.activeTab === 'stats') renderStatsTab();
     }
 
     document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => { appState.activeTab = btn.dataset.tab; renderCurrentTab(); }));
     document.getElementById('caseSearchInput').addEventListener('input', (e) => { appState.caseSearch = e.target.value; renderCasesTab(); });
     document.getElementById('vocabSearchInput').addEventListener('input', (e) => { appState.vocabSearch = e.target.value; renderVocabTab(); });
-    document.getElementById('rateSlowBtn').addEventListener('click', () => { appState.speechRate = 0.75; document.getElementById('rateSlowBtn').className = 'px-2 py-1 rounded-md text-xs font-medium bg-teal-700 text-white'; document.getElementById('rateNormalBtn').className = 'px-2 py-1 rounded-md text-xs font-medium text-slate-300'; showToast('Tốc độ: 0.75x Chậm'); });
-    document.getElementById('rateNormalBtn').addEventListener('click', () => { appState.speechRate = 1.0; document.getElementById('rateNormalBtn').className = 'px-2 py-1 rounded-md text-xs font-medium bg-teal-700 text-white'; document.getElementById('rateSlowBtn').className = 'px-2 py-1 rounded-md text-xs font-medium text-slate-300'; showToast('Tốc độ: 1.0x Chuẩn'); });
+    document.getElementById('speedSelect').addEventListener('change', (e) => {
+      appState.speechRate = Number(e.target.value);
+      showToast(`Tốc độ đọc: ${appState.speechRate}x`);
+    });
+    document.getElementById('pitchSelect').addEventListener('change', (e) => {
+      appState.basePitch = Number(e.target.value);
+      showToast(`Tông giọng: ${appState.basePitch}`);
+    });
     document.getElementById('pauseGapSelect').addEventListener('change', (e) => { appState.pauseGapMs = Number(e.target.value); });
     document.getElementById('headerPocketBtn').addEventListener('click', () => { requestWakeLock(); document.getElementById('pocketOverlay').classList.remove('hidden'); });
     document.getElementById('exitPocketBtn').addEventListener('click', () => { document.getElementById('pocketOverlay').classList.add('hidden'); });
@@ -1622,6 +2008,57 @@
     document.getElementById('barPauseResumeBtn').addEventListener('click', togglePauseResume);
     document.getElementById('barStopBtn').addEventListener('click', stopAllAudio);
     document.getElementById('downloadIcsBtn').addEventListener('click', downloadDailyReminderIcs);
+    document.getElementById('goalAlertGoStatsBtn').addEventListener('click', () => { appState.activeTab = 'stats'; renderCurrentTab(); });
+    document.getElementById('goalAlertDismissBtn').addEventListener('click', () => {
+      studyTracker.dismissedAlertDate = getLocalDateKey();
+      saveStudyTracker();
+      document.getElementById('goalAlertBanner').classList.add('hidden');
+    });
+    document.getElementById('saveGoalSettingsBtn').addEventListener('click', () => {
+      studyTracker.goalMinutes = Number(document.getElementById('goalMinutesSelect').value) || 30;
+      studyTracker.reminderTime = document.getElementById('reminderTimeInput').value || '20:00';
+      studyTracker.alertTime = document.getElementById('alertTimeInput').value || '21:30';
+      studyTracker.notifiedReminderDate = '';
+      studyTracker.notifiedAlertDate = '';
+      saveStudyTracker();
+      checkRemindersAndGoalAlert();
+      renderStatsTab();
+      showToast('Đã lưu mục tiêu & giờ nhắc học!');
+    });
+    document.getElementById('exportGoalIcsBtn').addEventListener('click', () => {
+      const t = (studyTracker.reminderTime || '20:00').replace(':', '') + '00';
+      const d = new Date(); const pad = n => String(n).padStart(2, '0');
+      const dtStart = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${t}`;
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PSCO Case Studies//VI', 'BEGIN:VEVENT', `UID:psco-goal-${Date.now()}@local`, `DTSTAMP:${dtStart}`, `DTSTART:${dtStart}`, `DURATION:PT${studyTracker.goalMinutes || 30}M`, 'RRULE:FREQ=DAILY', `SUMMARY:Học PSCO Case Study (${studyTracker.goalMinutes || 30} phút)`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'nhac-hoc-psco-hang-ngay.ics';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast(`Đã tạo lịch nhắc ${studyTracker.reminderTime}!`);
+    });
+    document.getElementById('addManualStudyBtn').addEventListener('click', () => {
+      const { key, day } = ensureTodayStats();
+      day.studySec += 600;
+      const now = Date.now();
+      studyTracker.sessions.unshift({ id: 'man_' + now, date: key, startTs: now - 600000, endTs: now, durationSec: 600, label: '📝 Tự ôn tập ngoại tuyến (+10 phút)' });
+      saveStudyTracker();
+      checkRemindersAndGoalAlert();
+      renderStatsTab();
+      showToast('Đã cộng thêm 10 phút vào Timeline hôm nay!');
+    });
+    document.getElementById('chartModeWeekBtn').addEventListener('click', () => {
+      chartMode = 'week';
+      document.getElementById('chartModeWeekBtn').className = 'px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white transition';
+      document.getElementById('chartModeMonthBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 transition';
+      renderStudyChart();
+    });
+    document.getElementById('chartModeMonthBtn').addEventListener('click', () => {
+      chartMode = 'month';
+      document.getElementById('chartModeMonthBtn').className = 'px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white transition';
+      document.getElementById('chartModeWeekBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 transition';
+      renderStudyChart();
+    });
+    checkRemindersAndGoalAlert();
     document.getElementById('mp3FileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0]; if (!file) return;
       const player = document.getElementById('nativeMp3Player');
@@ -1632,8 +2069,42 @@
       if (!document.hidden && appState.isPlaying) { requestWakeLock(); if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); }
     });
 
-    if (window.AndroidTTS) { const sel = document.getElementById('voiceSelect'); if (sel) sel.innerHTML = '<option value="android">🎙️ Giọng Android Hệ thống</option>'; } else if ('speechSynthesis' in window) { populateVoiceDropdown(); window.speechSynthesis.onvoiceschanged = populateVoiceDropdown; }
-    document.getElementById('voiceSelect').addEventListener('change', (e) => { appState.selectedVoiceURI = e.target.value; showToast('Đã đổi giọng đọc!'); });
+    window.refreshAndroidVoices = function() {
+      if (!window.AndroidTTS || typeof window.AndroidTTS.getVoicesJson !== 'function') return;
+      const sel = document.getElementById('voiceSelect');
+      if (!sel) return;
+      try {
+        const list = JSON.parse(window.AndroidTTS.getVoicesJson() || '[]');
+        if (!list.length) {
+          sel.innerHTML = '<option value="">🎙️ Giọng Android (Đang tải...)</option>';
+          return;
+        }
+        list.sort((a, b) => (b.male ? 1 : 0) - (a.male ? 1 : 0) || (a.network ? 1 : 0) - (b.network ? 1 : 0));
+        if (!appState.androidVoiceName) {
+          const firstMale = list.find(v => v.male) || list[0];
+          appState.androidVoiceName = firstMale.name;
+        }
+        sel.innerHTML = list.map((v, idx) => {
+          const tag = v.male ? '♂️ Nam' : '🎙️ Giọng';
+          const net = v.network ? ' (Mạng)' : '';
+          const label = `${tag} · ${v.locale}${net} #${idx + 1}`;
+          return `<option value="${v.name}" ${v.name === appState.androidVoiceName ? 'selected' : ''}>${label}</option>`;
+        }).join('');
+      } catch (e) {}
+    };
+    if (window.AndroidTTS) {
+      window.refreshAndroidVoices();
+      setTimeout(window.refreshAndroidVoices, 1200);
+      setTimeout(window.refreshAndroidVoices, 3000);
+    } else if ('speechSynthesis' in window) {
+      populateVoiceDropdown();
+      window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
+    }
+    document.getElementById('voiceSelect').addEventListener('change', (e) => {
+      appState.selectedVoiceURI = e.target.value;
+      appState.androidVoiceName = e.target.value;
+      showToast('Đã đổi giọng đọc!');
+    });
     document.getElementById('testVoiceBtn').addEventListener('click', () => { stopAllAudio(); const tok = appState.audioToken; speakUtterance('Captain, is the emergency fire pump working properly right now?', 'en-US', appState.speechRate, tok); });
     updateAnkiStats();
     renderCurrentTab();
