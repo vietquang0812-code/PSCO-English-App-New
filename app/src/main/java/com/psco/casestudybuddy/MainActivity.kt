@@ -35,6 +35,11 @@ class MainActivity : AppCompatActivity() {
                         webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone('$uttId');", null)
                     }
                 }
+                onTtsReady = {
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.refreshAndroidVoices && window.refreshAndroidVoices();", null)
+                    }
+                }
                 onMediaAction = { action ->
                     runOnUiThread {
                         when (action) {
@@ -49,6 +54,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             serviceBound = true
+            webView.evaluateJavascript("window.refreshAndroidVoices && window.refreshAndroidVoices();", null)
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -59,8 +65,18 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
-        fun speak(utteranceId: String, text: String, lang: String, rate: Float, pitch: Float) {
-            ttsService?.speak(utteranceId, text, lang, rate, pitch)
+        fun speak(utteranceId: String, text: String, lang: String, rate: Float, pitch: Float, voiceName: String) {
+            ttsService?.speak(utteranceId, text, lang, rate, pitch, voiceName)
+        }
+
+        @JavascriptInterface
+        fun sleep(sleepId: String, ms: Long) {
+            ttsService?.scheduleSleep(sleepId, ms)
+        }
+
+        @JavascriptInterface
+        fun getVoicesJson(): String {
+            return ttsService?.getVoicesJson() ?: "[]"
         }
 
         @JavascriptInterface
@@ -102,7 +118,12 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = true
             cacheMode = WebSettings.LOAD_DEFAULT
         }
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                webView.evaluateJavascript("window.refreshAndroidVoices && window.refreshAndroidVoices();", null)
+            }
+        }
         webView.webChromeClient = WebChromeClient()
         webView.addJavascriptInterface(AndroidBridge(), "AndroidTTS")
         webView.loadUrl("file:///android_asset/psco_case_study_buddy.html")
@@ -113,6 +134,16 @@ class MainActivity : AppCompatActivity() {
                 else moveTaskToBack(true)
             }
         })
+    }
+
+    override fun onPause() {
+        super.onPause()
+        webView.resumeTimers()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        webView.resumeTimers()
     }
 
     override fun onDestroy() {
