@@ -1454,7 +1454,7 @@
       }));
       document.querySelectorAll('.vocab-one-btn').forEach(b => b.addEventListener('click', () => {
         const card = g.cards[Number(b.dataset.vidx)];
-        playAnkiAudio(card.phrase, card.vi, card.exEn, card.exVi, false);
+        playAnkiAudio(card.phrase, card.vi, card.exEn, card.exVi, true);
       }));
       document.querySelectorAll('.vocab-loop-one-btn').forEach(b => b.addEventListener('click', () => {
         const card = g.cards[Number(b.dataset.vidx)];
@@ -1566,7 +1566,7 @@
                   <div class="text-xs font-bold text-slate-900">${tEn}</div>
                   <div class="text-xs text-slate-600">${tVi}</div>
                 </div>
-                <button type="button" class="term-anki-btn w-full py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold" data-tidx="${tidx}">▶ Từ vựng (Anki 10x)</button>
+                <button type="button" class="term-anki-btn w-full py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold" data-tidx="${tidx}">🔁 Từ vựng (Always Play)</button>
               </div>
             `).join('')}
           </div>
@@ -1634,7 +1634,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-bold text-teal-900">📘 Nhóm ${gNum + 1} (${slice.length} từ)</span>
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <button type="button" class="seg-qav-play-btn px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold shadow-sm transition" data-start="${startIdx}">▶ Phát Nhóm ${gNum + 1} (Anki 10x)</button>
+                      <button type="button" class="seg-qav-play-btn px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold shadow-sm transition" data-start="${startIdx}">▶ Phát Nhóm ${gNum + 1} (Always Play)</button>
                       <button type="button" class="seg-qav-loop-btn px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-sm transition" data-start="${startIdx}">🔁 Lặp Nhóm ${gNum + 1}</button>
                     </div>
                   </div>
@@ -1647,7 +1647,7 @@
                             <div class="text-xs font-bold text-slate-900">${qvtIdx + 1}. ${tEn}</div>
                             <div class="text-xs text-slate-600">${tVi}</div>
                           </div>
-                          <button type="button" class="qa-term-anki-btn w-full py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold transition" data-qvtidx="${qvtIdx}">▶ Từ vựng (Anki 10x)</button>
+                          <button type="button" class="qa-term-anki-btn w-full py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold transition" data-qvtidx="${qvtIdx}">🔁 Từ vựng (Always Play)</button>
                         </div>
                       `;
                     }).join('')}
@@ -1717,11 +1717,11 @@
       updateMemBarUI();
       document.querySelectorAll('.term-anki-btn').forEach(b => b.addEventListener('click', () => {
         const [tEn, tVi] = seg.terms[Number(b.dataset.tidx)];
-        playAnkiAudio(tEn, tVi, seg.en, seg.vi, false);
+        playAnkiAudio(tEn, tVi, seg.en, seg.vi, true);
       }));
       document.querySelectorAll('.qa-term-anki-btn').forEach(b => b.addEventListener('click', () => {
         const [tEn, tVi, exEn, exVi] = (seg.qaTerms || [])[Number(b.dataset.qvtidx)];
-        playAnkiAudio(tEn, tVi, exEn || seg.en, exVi || seg.vi, false);
+        playAnkiAudio(tEn, tVi, exEn || seg.en, exVi || seg.vi, true);
       }));
       const buildSegQaVocabGroup = (startIdx) => {
         const slice = (seg.qaTerms || []).slice(startIdx, startIdx + 5);
@@ -1741,7 +1741,7 @@
       };
       document.querySelectorAll('.seg-qav-play-btn').forEach(b => b.addEventListener('click', () => {
         const g = buildSegQaVocabGroup(Number(b.dataset.start));
-        if (g.cards.length) playVocabGroupAnki(g, false, 0);
+        if (g.cards.length) playVocabGroupAnki(g, true, 0);
       }));
       document.querySelectorAll('.seg-qav-loop-btn').forEach(b => b.addEventListener('click', () => {
         const g = buildSegQaVocabGroup(Number(b.dataset.start));
