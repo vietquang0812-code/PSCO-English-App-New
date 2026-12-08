@@ -112,8 +112,14 @@
               <option value="2500" selected>Nghỉ 2.5s</option>
               <option value="3500">Nghỉ 3.5s</option>
             </select>
-            <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-300 text-xs rounded-lg px-2 py-1 max-w-[140px]" aria-label="Chọn giọng người đọc/hỏi"><option value="">🎙️ Đọc/Hỏi</option></select>
-            <select id="responderVoiceSelect" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs rounded-lg px-2 py-1 max-w-[140px]" aria-label="Chọn giọng người trả lời"><option value="">💬 Trả lời</option></select>
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/70 border border-slate-700 rounded-xl px-2 py-1">
+              <label for="voiceSelect" class="text-[11px] font-bold text-teal-300 whitespace-nowrap">1. Người hỏi:</label>
+              <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-200 text-xs rounded-lg px-2 py-1 max-w-[145px]" aria-label="Chọn giọng người hỏi"><option value="">🎙️ Đang tải giọng...</option></select>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/70 border border-slate-700 rounded-xl px-2 py-1">
+              <label for="responderVoiceSelect" class="text-[11px] font-bold text-amber-300 whitespace-nowrap">2. Người trả lời:</label>
+              <select id="responderVoiceSelect" class="bg-slate-800 border border-slate-700 text-amber-200 text-xs rounded-lg px-2 py-1 max-w-[155px]" aria-label="Chọn giọng người trả lời"><option value="">💬 Đang tải giọng...</option></select>
+            </div>
             <button id="testVoiceBtn" type="button" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-medium transition" title="Nghe thử giọng đang chọn">🔊 Thử</button>
             <button id="expressiveBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" title="Bật/Tắt đọc có nhấn nhá, lên xuống giọng">🎭 Nhấn nhá: BẬT</button>
           </div>
@@ -183,6 +189,14 @@
         </div>
         <div id="karaokeText2" class="text-base sm:text-lg font-bold leading-relaxed text-slate-200"></div>
         <div id="karaokeVi2" class="text-sm sm:text-base text-teal-200/90 leading-snug italic"></div>
+      </div>
+
+      <div id="karaokeGrammarWrap" class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-500/40 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">📖 Ngữ pháp câu đang đọc (-ing / -ed / Trợ ĐT / Tính từ)</span>
+          <button id="toggleKaraokeGrammarBtn" type="button" class="px-2 py-0.5 rounded bg-indigo-800/80 hover:bg-indigo-700 text-[10px] font-bold text-indigo-100 transition">Ẩn/Hiện</button>
+        </div>
+        <div id="karaokeGrammarBody" class="text-xs text-slate-200 space-y-1 leading-relaxed"></div>
       </div>
     </div>
   </div>
@@ -774,8 +788,11 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
     function getPreferredVoiceForRole(lang, role = 'reader') {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices();
+      if (!lang.toLowerCase().startsWith('en')) {
+        return getPreferredMaleVoice(lang);
+      }
       const targetURI = role === 'responder' ? appState.responderVoiceURI : appState.selectedVoiceURI;
-      if (targetURI) {
+      if (targetURI && !String(targetURI).startsWith('__tone_')) {
         const match = voices.find(v => v.voiceURI === targetURI);
         if (match) return match;
       }
@@ -800,8 +817,12 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
         const alt = enVoices.find(v => v.voiceURI !== appState.selectedVoiceURI) || best;
         if (alt) appState.responderVoiceURI = alt.voiceURI;
       }
-      if (sel) sel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.selectedVoiceURI ? 'selected' : ''}>🎙️ ${v.name.slice(0, 20)}</option>`).join('');
-      if (rSel) rSel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.responderVoiceURI ? 'selected' : ''}>💬 ${v.name.slice(0, 20)}</option>`).join('');
+      if (sel) sel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.selectedVoiceURI ? 'selected' : ''}>Hỏi · ${v.name.slice(0, 20)}</option>`).join('');
+      if (rSel) {
+        const voiceOpts = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.responderVoiceURI ? 'selected' : ''}>Đáp · ${v.name.slice(0, 20)}</option>`).join('');
+        const toneOpts = `<option value="__tone_high" ${appState.responderVoiceURI === '__tone_high' ? 'selected' : ''}>Đáp · Giọng sáng (1.12)</option><option value="__tone_mid" ${appState.responderVoiceURI === '__tone_mid' ? 'selected' : ''}>Đáp · Giọng vừa (1.02)</option>`;
+        rSel.innerHTML = voiceOpts + toneOpts;
+      }
     }
 
     window._androidTtsCallbacks = window._androidTtsCallbacks || {};
@@ -915,6 +936,164 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
         }
         return { text: segText, rate: segRate, pitch: segPitch, pauseAfter };
       });
+    }
+
+let _karaokeWordTimer = null;
+    const _karaokeState = { line1Words: [], line2Words: [], activeLine: null };
+
+    function clearKaraokeTimer() {
+      if (_karaokeWordTimer) { clearInterval(_karaokeWordTimer); _karaokeWordTimer = null; }
+    }
+
+    function analyzeSentenceGrammar(text) {
+      const s = String(text || '').trim();
+      if (!s) return [];
+      const notes = [];
+      const words = s.replace(/[?!.,;:"'()]/g, ' ').split(/\s+/).filter(Boolean);
+      const lower = words.map(w => w.toLowerCase());
+
+      // 1. Auxiliary verbs
+      const auxHits = [];
+      for (let i = 0; i < lower.length; i++) {
+        const w = lower[i];
+        const next = lower[i + 1] || '';
+        if ((w === 'did' || w === 'do' || w === 'does') && i === 0) {
+          auxHits.push(`<b>${words[i]}</b> (trợ động từ đầu câu hỏi → động từ chính giữ nguyên thể)`);
+        } else if (['is', 'are', 'was', 'were', 'be', 'been'].includes(w) && /(ed|en|held|kept|made|found|shown|left|paid|sent|built|written|spoken|taken|given|broken|driven|detained|rectified|cleared|expired)$/.test(next)) {
+          auxHits.push(`<b>${words[i]} ${words[i + 1]}</b> (bị động <i>be + V3/ed</i>)`);
+        } else if (['have', 'has', 'had'].includes(w) && i + 1 < lower.length) {
+          auxHits.push(`<b>${words[i]}</b> (trợ động từ thì hoàn thành)`);
+        } else if (['must', 'should', 'can', 'cannot', 'will', 'would', 'may'].includes(w)) {
+          auxHits.push(`<b>${words[i]}</b> (động từ khuyết thiếu + V nguyên thể)`);
+        }
+      }
+      if (auxHits.length) notes.push(`🔹 <b>Trợ ĐT / Bị động:</b> ${[...new Set(auxHits)].slice(0, 3).join('; ')}`);
+
+      // 2. -ing words
+      const ingHits = [];
+      for (let i = 0; i < lower.length; i++) {
+        const w = lower[i];
+        if (w.length > 4 && w.endsWith('ing')) {
+          const prev = lower[i - 1] || '';
+          if (['recommend', 'recommended', 'avoid', 'keep', 'consider', 'without', 'before', 'after', 'by', 'for', 'of', 'in', 'or'].includes(prev)) {
+            ingHits.push(`<b>${words[i]}</b> (danh động từ V-ing sau <i>${prev}</i>)`);
+          } else if (['is', 'are', 'was', 'were', 'being'].includes(prev)) {
+            ingHits.push(`<b>${words[i]}</b> (thì tiếp diễn <i>be + V-ing</i>)`);
+          } else if (i + 1 < lower.length && !['the', 'a', 'an', 'to', 'of', 'in', 'on', 'under', 'for', 'with'].includes(lower[i + 1])) {
+            ingHits.push(`<b>${words[i]}</b> (tính từ chủ động / cụm V-ing bổ nghĩa cho <i>${words[i + 1]}</i>)`);
+          } else {
+            ingHits.push(`<b>${words[i]}</b> (danh động từ V-ing)`);
+          }
+        }
+      }
+      if (ingHits.length) notes.push(`🔸 <b>Đuôi -ing:</b> ${[...new Set(ingHits)].slice(0, 3).join('; ')}`);
+
+      // 3. -ed words
+      const edHits = [];
+      for (let i = 0; i < lower.length; i++) {
+        const w = lower[i];
+        if (w.length > 4 && w.endsWith('ed') && !['need', 'speed', 'feed', 'bed', 'red', 'led'].includes(w)) {
+          const prev = lower[i - 1] || '';
+          const next = lower[i + 1] || '';
+          if (['is', 'are', 'was', 'were', 'be', 'been', 'being'].includes(prev)) {
+            edHits.push(`<b>${words[i]}</b> (phân từ V3 bị động)`);
+          } else if (['a', 'an', 'the', 'this', 'that', 'these', 'those', 'any', 'all', 'no'].includes(prev) && next && !['by', 'to', 'under', 'in', 'on', 'for', 'with', 'that', 'and', 'or'].includes(next)) {
+            edHits.push(`<b>${words[i]}</b> (tính từ bị động bổ nghĩa cho <i>${words[i + 1]}</i>)`);
+          } else {
+            edHits.push(`<b>${words[i]}</b> (động từ quá khứ V-ed)`);
+          }
+        }
+      }
+      if (edHits.length) notes.push(`🟢 <b>Đuôi -ed:</b> ${[...new Set(edHits)].slice(0, 3).join('; ')}`);
+
+      return notes;
+    }
+
+    function setKaraokeContent({ label1 = '', text1 = '', vi1 = '', label2 = '', text2 = '', vi2 = '' }) {
+      clearKaraokeTimer();
+      const box = document.getElementById('karaokeBox');
+      if (!box) return;
+      if (!text1 && !text2) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const renderTokens = (el, txt) => {
+        const tokens = String(txt || '').split(/\s+/).filter(Boolean);
+        el.innerHTML = tokens.map((w, idx) => `<span class="k-word-idle" data-kidx="${idx}">${w}</span>`).join(' ');
+        return tokens;
+      };
+
+      const w1 = document.getElementById('karaokeLine1Wrap');
+      const w2 = document.getElementById('karaokeLine2Wrap');
+      document.getElementById('karaokeLabel1').textContent = label1 || '📖 Nội dung';
+      _karaokeState.line1Words = renderTokens(document.getElementById('karaokeText1'), text1);
+      const vi1El = document.getElementById('karaokeVi1');
+      vi1El.textContent = vi1 || '';
+      vi1El.classList.toggle('hidden', !vi1);
+      document.getElementById('karaokeStatus1').textContent = '';
+      w1.classList.remove('ring-2', 'ring-amber-400', 'bg-slate-800');
+
+      if (text2) {
+        w2.classList.remove('hidden');
+        document.getElementById('karaokeLabel2').textContent = label2 || '💬 Trả lời';
+        _karaokeState.line2Words = renderTokens(document.getElementById('karaokeText2'), text2);
+        const vi2El = document.getElementById('karaokeVi2');
+        vi2El.textContent = vi2 || '';
+        vi2El.classList.toggle('hidden', !vi2);
+        document.getElementById('karaokeStatus2').textContent = '';
+        w2.classList.remove('ring-2', 'ring-teal-400', 'bg-slate-800');
+      } else {
+        w2.classList.add('hidden');
+        _karaokeState.line2Words = [];
+      }
+
+      const gWrap = document.getElementById('karaokeGrammarWrap');
+      const gBody = document.getElementById('karaokeGrammarBody');
+      if (gWrap && gBody) {
+        const allNotes = [...analyzeSentenceGrammar(text1), ...analyzeSentenceGrammar(text2)];
+        if (allNotes.length) {
+          gWrap.classList.remove('hidden');
+          gBody.innerHTML = allNotes.map(n => `<div>${n}</div>`).join('');
+        } else {
+          gWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function resetKaraokeLine(lineKey) {
+      const containerId = lineKey === 'line2' ? 'karaokeText2' : 'karaokeText1';
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.querySelectorAll('span[data-kidx]').forEach(sp => { sp.className = 'k-word-idle'; });
+    }
+
+    function highlightKaraokeRange(lineKey, activeIdx, doneBeforeIdx) {
+      if (!lineKey) return;
+      const containerId = lineKey === 'line2' ? 'karaokeText2' : 'karaokeText1';
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const spans = el.querySelectorAll('span[data-kidx]');
+      spans.forEach((sp, idx) => {
+        if (idx === activeIdx) sp.className = 'k-word-active';
+        else if (idx < doneBeforeIdx) sp.className = 'k-word-done';
+        else sp.className = 'k-word-idle';
+      });
+    }
+
+    function setKaraokeActiveLine(lineKey, statusText = '') {
+      const w1 = document.getElementById('karaokeLine1Wrap');
+      const w2 = document.getElementById('karaokeLine2Wrap');
+      const s1 = document.getElementById('karaokeStatus1');
+      const s2 = document.getElementById('karaokeStatus2');
+      if (!w1 || !w2) return;
+      w1.classList.toggle('ring-2', lineKey === 'line1');
+      w1.classList.toggle('ring-amber-400', lineKey === 'line1');
+      w2.classList.toggle('ring-2', lineKey === 'line2');
+      w2.classList.toggle('ring-teal-400', lineKey === 'line2');
+      if (s1) s1.textContent = lineKey === 'line1' ? statusText : '';
+      if (s2) s2.textContent = lineKey === 'line2' ? statusText : '';
     }
 
     async function speakUtterance(text, lang, rate, token, kOpts = null) {
@@ -2025,6 +2204,10 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
         if (appState.isPlaying && appState.activeMemSegId === seg.id) { togglePauseResume(); }
         else { playSegmentMemorize(seg, `Case #${c.num} · ${seg.label}`, appState.memLoopEnabled, 0); }
       });
+      document.getElementById('toggleKaraokeGrammarBtn')?.addEventListener('click', () => {
+      document.getElementById('karaokeGrammarBody')?.classList.toggle('hidden');
+    });
+      if (typeof updateSingleAlwaysUI === 'function') updateSingleAlwaysUI();
       document.getElementById('memMasterStopBtn').addEventListener('click', stopAllAudio);
       document.getElementById('memLoopToggleBtn').addEventListener('click', () => {
         appState.memLoopEnabled = !appState.memLoopEnabled;
@@ -3098,14 +3281,45 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       updateSingleAlwaysUI();
     });
 
+    (function loadSavedVoicePrefs() {
+      const vp = loadStorage('psco_voice_prefs_v1', null);
+      if (vp) {
+        if (vp.reader) { appState.selectedVoiceURI = vp.reader; appState.androidVoiceName = vp.reader; }
+        if (vp.responder) {
+          appState.responderVoiceURI = vp.responder;
+          if (!String(vp.responder).startsWith('__tone_')) appState.responderAndroidVoiceName = vp.responder;
+        }
+        if (vp.responderPitch) appState.responderPitch = Number(vp.responderPitch);
+      }
+    })();
     document.getElementById('voiceSelect').addEventListener('change', (e) => {
       appState.selectedVoiceURI = e.target.value;
       appState.androidVoiceName = e.target.value;
-      showToast('Đã đổi giọng Người đọc/Hỏi!');
+      saveStorage('psco_voice_prefs_v1', {
+        reader: appState.selectedVoiceURI,
+        responder: appState.responderVoiceURI,
+        responderPitch: appState.responderPitch
+      });
+      showToast('Đã đổi giọng Người hỏi!');
     });
     document.getElementById('responderVoiceSelect')?.addEventListener('change', (e) => {
-      appState.responderVoiceURI = e.target.value;
-      appState.responderAndroidVoiceName = e.target.value;
+      const val = e.target.value;
+      appState.responderVoiceURI = val;
+      if (val === '__tone_high') {
+        appState.responderPitch = 1.12;
+        appState.responderAndroidVoiceName = appState.androidVoiceName || '';
+      } else if (val === '__tone_mid') {
+        appState.responderPitch = 1.02;
+        appState.responderAndroidVoiceName = appState.androidVoiceName || '';
+      } else {
+        appState.responderPitch = 1.06;
+        appState.responderAndroidVoiceName = val;
+      }
+      saveStorage('psco_voice_prefs_v1', {
+        reader: appState.selectedVoiceURI,
+        responder: appState.responderVoiceURI,
+        responderPitch: appState.responderPitch
+      });
       showToast('Đã đổi giọng Người trả lời!');
     });
     document.getElementById('testVoiceBtn').addEventListener('click', async () => {
