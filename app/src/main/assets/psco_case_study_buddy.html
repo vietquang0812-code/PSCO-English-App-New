@@ -2767,7 +2767,103 @@ let _karaokeWordTimer = null;
       }
     }, 1000);
 
-        function renderMountainClimb() {
+        function renderMotivationModule(studyMins, goalMins, weekMins, monthMins, streak, weekHit) {
+      const badge = document.getElementById('motivationBadge');
+      const quoteBox = document.getElementById('motivationQuoteBox');
+      const cardsEl = document.getElementById('milestoneCards');
+      if (!badge || !quoteBox || !cardsEl) return;
+
+      if (streak >= 7) badge.textContent = `🔥 Phong độ đỉnh cao (${streak} ngày)`;
+      else if (studyMins >= goalMins) badge.textContent = '✅ Đã hoàn thành mục tiêu ngày!';
+      else if (studyMins > 0) badge.textContent = `🚀 Đang tiến bước (${studyMins}/${goalMins}p)`;
+      else badge.textContent = '🚀 Sẵn sàng bứt phá';
+
+      const quotes = [
+        '💬 Nghe lặp đi lặp lại mỗi ngày giúp tai bạn tự tách âm và bật phản xạ tự nhiên trước Thuyền trưởng.',
+        '⚓ Mỗi 30 phút nghe tiếng Anh hàng hải hôm nay là một bước tiến lớn cho kỳ kiểm tra PSC tại Hòn Gai & Cẩm Phả.',
+        '🎧 Không cần học nhồi: cứ bật nghe khi lái xe, đi bộ hoặc trước khi ngủ — não bộ sẽ tự ghi nhớ!',
+        '🌊 Kiên trì giữ nhịp mỗi ngày quan trọng hơn học dồn; chuỗi ngày liên tiếp chính là bí quyết của Effortless English.'
+      ];
+      quoteBox.textContent = quotes[(studyMins + streak) % quotes.length];
+
+      const dayNext = studyMins < goalMins ? `Còn ${goalMins - studyMins} phút để hoàn thành ngày` : 'Đã hoàn thành 100% mục tiêu ngày!';
+      const weekGoal = goalMins * 7;
+      const weekPct = Math.min(100, Math.round((weekMins / Math.max(1, weekGoal)) * 100));
+      const monthGoal = goalMins * 30;
+      const monthPct = Math.min(100, Math.round((monthMins / Math.max(1, monthGoal)) * 100));
+
+      cardsEl.innerHTML = `
+        <div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+          <div class="text-[11px] font-bold text-emerald-300">📅 Hôm nay</div>
+          <div class="text-sm font-extrabold text-white">${studyMins} / ${goalMins} phút</div>
+          <div class="text-[11px] text-slate-200">${dayNext}</div>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+          <div class="text-[11px] font-bold text-amber-300">📆 Tuần (T2–CN)</div>
+          <div class="text-sm font-extrabold text-white">${weekMins} / ${weekGoal} phút (${weekPct}%)</div>
+          <div class="text-[11px] text-slate-200">Đạt mục tiêu ${weekHit}/7 ngày trong tuần</div>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+          <div class="text-[11px] font-bold text-sky-300">🗓️ Tháng này</div>
+          <div class="text-sm font-extrabold text-white">${monthMins} / ${monthGoal} phút (${monthPct}%)</div>
+          <div class="text-[11px] text-slate-200">Chuỗi duy trì: ${streak} ngày liên tiếp</div>
+        </div>
+      `;
+    }
+
+    function renderStudyChart() {
+      const container = document.getElementById('studyChartContainer');
+      if (!container) return;
+      const goalMins = Number(studyTracker.goalMinutes) || 30;
+      const today = new Date();
+      const bars = [];
+
+      if (chartMode === 'week') {
+        const dow = today.getDay();
+        const diffToMon = (dow === 0 ? -6 : 1 - dow);
+        const mon = new Date(today);
+        mon.setDate(today.getDate() + diffToMon);
+        const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(mon);
+          d.setDate(mon.getDate() + i);
+          const dk = getLocalDateKey(d);
+          const mins = Math.floor(((studyTracker.days[dk]?.studySec) || 0) / 60);
+          bars.push({ label: labels[i], mins, isToday: dk === getLocalDateKey(today) });
+        }
+      } else {
+        const y = today.getFullYear(), m = today.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        for (let dNum = 1; dNum <= daysInMonth; dNum++) {
+          const d = new Date(y, m, dNum);
+          const dk = getLocalDateKey(d);
+          const mins = Math.floor(((studyTracker.days[dk]?.studySec) || 0) / 60);
+          bars.push({ label: String(dNum), mins, isToday: dk === getLocalDateKey(today) });
+        }
+      }
+
+      const maxVal = Math.max(goalMins, ...bars.map(b => b.mins), 10);
+      const goalLinePct = Math.min(100, Math.round((goalMins / maxVal) * 100));
+
+      container.innerHTML = `
+        <div class="relative h-40 flex items-end gap-1 sm:gap-1.5 pt-4 pb-6 px-1 border-b border-slate-200">
+          <div class="absolute left-0 right-0 border-t-2 border-dashed border-rose-500/80 pointer-events-none" style="bottom: calc(24px + ${goalLinePct * 0.78}%)"></div>
+          ${bars.map(b => {
+            const hPct = Math.max(3, Math.round((b.mins / maxVal) * 100));
+            const color = b.mins >= goalMins ? 'bg-emerald-500' : (b.mins > 0 ? 'bg-amber-400' : 'bg-slate-200');
+            return `
+              <div class="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+                <div class="text-[9px] font-bold text-slate-600 mb-0.5 truncate">${b.mins > 0 ? b.mins : ''}</div>
+                <div class="w-full max-w-[24px] rounded-t ${color} ${b.isToday ? 'ring-2 ring-teal-600' : ''} transition-all" style="height:${Math.round(hPct * 0.78)}%"></div>
+                <div class="text-[9px] mt-1 font-semibold ${b.isToday ? 'text-teal-700 font-extrabold' : 'text-slate-500'}">${b.label}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderMountainClimb() {
       const box = document.getElementById('mountainClimbCard');
       if (!box) return;
       const daysSec = Object.values(studyTracker.days || {}).reduce((acc, d) => acc + (Number(d && d.studySec) || 0), 0);
