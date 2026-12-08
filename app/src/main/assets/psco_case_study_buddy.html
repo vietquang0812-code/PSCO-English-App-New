@@ -147,6 +147,7 @@
         <button id="globalPrevBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold transition">⏮ Prev</button>
         <button id="globalPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold shadow transition">▶ Play</button>
         <button id="globalNextBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold transition">⏭ Next</button>
+        <button id="globalStopBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">⏹ Stop</button>
       </div>
       <div class="flex items-center gap-2">
         <button id="globalSingleAlwaysBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold transition" title="Lặp đi lặp lại đúng 1 câu/bài nhỏ hiện tại">🔁 Always Play (1 câu): TẮT</button>
@@ -155,20 +156,16 @@
   </div>
 
   <!-- Live Playback Status Bar -->
-  <div id="playbackBar" class="hidden bg-slate-900 border-b border-amber-500/40 text-white px-3 sm:px-4 py-2.5">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-        <span class="font-bold text-amber-400" id="playbackLabel">Đang phát:</span>
-        <span id="ankiRepeatBadge" class="hidden px-2 py-0.5 rounded-full bg-teal-700 text-white font-bold">Lặp 1/10</span>
-        <div class="flex flex-wrap items-center gap-1">
-          <span id="stepPill1" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">1. Hỏi</span>
-          <span id="stepPill2" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">2. Nghỉ</span>
-          <span id="stepPill3" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">3. Đáp</span>
-          <span id="stepPill4" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">4. Chuyển</span>
-          <span id="stepPill5" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">5. Dịch</span>
-        </div>
+  <div id="playbackBar" class="hidden bg-slate-900 border-b border-amber-500/40 text-white px-3 sm:px-4 py-2">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-bold text-amber-400 truncate" id="playbackLabel">Đang phát:</span>
+        <span id="ankiRepeatBadge" class="hidden px-2 py-0.5 rounded-full bg-teal-700 text-white font-bold shrink-0">Lặp 1/10</span>
       </div>
-      <button id="barStopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">⏹ Dừng</button>
+      <div class="hidden" aria-hidden="true">
+        <span id="stepPill1"></span><span id="stepPill2"></span><span id="stepPill3"></span><span id="stepPill4"></span><span id="stepPill5"></span>
+        <button id="barStopBtn" type="button"></button>
+      </div>
     </div>
 
     <!-- Live Karaoke Subtitle Box (Grammar + Question + Answer + Vietnamese Translation) -->
@@ -448,6 +445,53 @@
         <div id="milestoneCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </div>
 
+      <!-- Mountain Climb Listening Journey -->
+      <div id="mountainClimbCard" class="bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 text-white rounded-2xl border border-sky-700/60 p-4 sm:p-5 shadow-md space-y-4"></div>
+
+      <!-- Backup / Restore & Manual Time Adjustment -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">💾 Sao lưu Dữ liệu &amp; Điều chỉnh Thời gian bằng tay</h3>
+            <p class="text-xs text-slate-500">Giữ nguyên toàn bộ giờ học &amp; thẻ Anki khi cập nhật/cài lại app, hoặc nhập bù thời gian đã học.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Manual Adjustment -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+            <div class="text-xs font-bold text-slate-800">✏️ Điều chỉnh thời gian học bằng tay</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label for="manualBonusHoursInput" class="text-slate-600 font-medium">Giờ tích lũy cộng thêm (Leo núi):</label>
+              <input id="manualBonusHoursInput" type="number" min="0" step="0.5" placeholder="0" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold" />
+              <button id="saveManualBonusBtn" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold transition">Lưu giờ</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label for="manualTodayAddMinInput" class="text-slate-600 font-medium">Cộng/trừ phút hôm nay:</label>
+              <input id="manualTodayAddMinInput" type="number" step="5" placeholder="+30" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold" />
+              <button id="applyTodayMinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">Cập nhật hôm nay</button>
+            </div>
+          </div>
+
+          <!-- Backup / Restore -->
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200 p-3 space-y-2.5">
+            <div class="text-xs font-bold text-amber-950">📦 Sao lưu &amp; Khôi phục khi nâng cấp app</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button id="exportBackupBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition">📤 Tải file Sao lưu (.json)</button>
+              <button id="copyBackupBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">📋 Copy mã JSON</button>
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                📥 Khôi phục từ file
+                <input id="importBackupFileInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <input id="importBackupTextInput" type="text" placeholder="Hoặc dán mã JSON sao lưu vào đây..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-slate-800 text-xs" />
+              <button id="importBackupTextBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold shrink-0 transition">Nạp mã</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Daily Timeline Log -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -620,6 +664,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
 
     function pauseCurrentPlayback() {
       if (!appState.isPlaying || appState.isPaused) return;
+      if (typeof syncStudyClock === 'function') syncStudyClock(true);
       appState.isPaused = true;
       if (window.AndroidTTS) window.AndroidTTS.stop(); if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       try {
@@ -643,6 +688,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       }
       if (!appState.isPaused) return;
       appState.isPaused = false;
+      if (typeof resetStudyClockAnchor === 'function') resetStudyClockAnchor();
       try {
         initBgKeepAlive().play().catch(() => {});
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; if (window.AndroidTTS) window.AndroidTTS.updateMediaState(titleText || 'PSCO Case Study Buddy', true);
@@ -659,6 +705,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
     }
 
     function startBackgroundKeepAlive(titleText) {
+      if (typeof resetStudyClockAnchor === 'function') resetStudyClockAnchor();
       try {
         initBgKeepAlive().play().catch(() => {});
         if ('mediaSession' in navigator) {
@@ -694,6 +741,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
     }
 
     function stopAllAudio() {
+      if (typeof syncStudyClock === 'function') syncStudyClock(true);
       appState.audioToken += 1;
       appState.isPlaying = false;
       appState.isPaused = false;
@@ -712,7 +760,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       document.getElementById('playbackBar').classList.add('hidden');
       document.getElementById('stopAudioBtn').classList.add('hidden');
       document.getElementById('barPauseResumeBtn').classList.add('hidden');
-      document.getElementById('miniPlayBtn')?.classList.remove('hidden');
+      document.getElementById('miniPlayBtn')?.classList.add('hidden');
       document.getElementById('ankiRepeatBadge').classList.add('hidden');
       document.getElementById('pocketOverlay').classList.add('hidden');
       setActiveStepPill(0);
@@ -1334,8 +1382,8 @@ let _karaokeWordTimer = null;
       document.getElementById('pocketStatusText').textContent = document.getElementById('playbackLabel').textContent = `${loopForever ? '🔁 Học thuộc' : '▶ Học thuộc'}: ${label}`;
       document.getElementById('karaokeBox')?.classList.add('hidden');
       document.getElementById('playbackBar').classList.remove('hidden');
-      document.getElementById('stopAudioBtn').classList.remove('hidden');
-      document.getElementById('barPauseResumeBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn')?.classList.add('hidden');
+      document.getElementById('barPauseResumeBtn')?.classList.add('hidden');
       document.getElementById('miniPlayBtn')?.classList.add('hidden');
 
       const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
@@ -1459,7 +1507,7 @@ let _karaokeWordTimer = null;
       document.getElementById('pocketStatusText').textContent = document.getElementById('playbackLabel').textContent = `${loopForever ? '🔁 Always On' : '▶ 5 Bước'}: ${label}`;
       document.getElementById('karaokeBox')?.classList.add('hidden');
       document.getElementById('playbackBar').classList.remove('hidden');
-      document.getElementById('stopAudioBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn')?.classList.add('hidden');
 
       const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
 
@@ -1520,8 +1568,8 @@ let _karaokeWordTimer = null;
       document.getElementById('pocketStatusText').textContent = document.getElementById('playbackLabel').textContent = `${loopForever ? '🔁 Always On Q&A' : '▶ Hỏi-Đáp A.J. Hoge'}: ${label}`;
       document.getElementById('karaokeBox')?.classList.add('hidden');
       document.getElementById('playbackBar').classList.remove('hidden');
-      document.getElementById('stopAudioBtn').classList.remove('hidden');
-      document.getElementById('barPauseResumeBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn')?.classList.add('hidden');
+      document.getElementById('barPauseResumeBtn')?.classList.add('hidden');
       document.getElementById('miniPlayBtn')?.classList.add('hidden');
       updateQaBarUI();
       if (typeof updateVocabBarUI === 'function') updateVocabBarUI();
@@ -1704,7 +1752,7 @@ let _karaokeWordTimer = null;
       document.getElementById('pocketStatusText').textContent = document.getElementById('playbackLabel').textContent = `${loopForever ? '🔁 Always On' : '▶ Anki 10x'}: ${phrase}`;
       document.getElementById('karaokeBox')?.classList.add('hidden');
       document.getElementById('playbackBar').classList.remove('hidden');
-      document.getElementById('stopAudioBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn')?.classList.add('hidden');
 
       const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
       const badge = document.getElementById('ankiRepeatBadge');
@@ -1778,8 +1826,8 @@ let _karaokeWordTimer = null;
       document.getElementById('pocketStatusText').textContent = document.getElementById('playbackLabel').textContent = `${loopForever ? '🔁 Lặp Nhóm' : '▶ Nhóm'} #${group.num}`;
       document.getElementById('karaokeBox')?.classList.add('hidden');
       document.getElementById('playbackBar').classList.remove('hidden');
-      document.getElementById('stopAudioBtn').classList.remove('hidden');
-      document.getElementById('barPauseResumeBtn').classList.remove('hidden');
+      document.getElementById('stopAudioBtn')?.classList.add('hidden');
+      document.getElementById('barPauseResumeBtn')?.classList.add('hidden');
       document.getElementById('miniPlayBtn')?.classList.add('hidden');
 
       const hasViVoice = window.AndroidTTS ? true : (('speechSynthesis' in window) && window.speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('vi')));
@@ -2504,7 +2552,8 @@ let _karaokeWordTimer = null;
         notifiedAlertDate: '',
         days: {},
         sessions: [],
-        itemTimes: {}
+        itemTimes: {},
+        manualBonusSec: 0
       };
     }
 
@@ -2623,53 +2672,69 @@ let _karaokeWordTimer = null;
 
     let trackerTickCount = 0;
     let lastTimerDateKey = getLocalDateKey();
-    setInterval(() => {
+    let lastStudyTickTs = 0;
+
+    function resetStudyClockAnchor() {
+      lastStudyTickTs = Date.now();
+    }
+
+    function syncStudyClock(forceSave = false) {
       const { key, day } = ensureTodayStats();
       if (key !== lastTimerDateKey) {
         lastTimerDateKey = key;
         appState.sessionTimerSec = 0;
         currentLiveSessionId = null;
-      }
-      if (!document.hidden) {
-        day.appSec += 1;
+        if (appState.isPlaying && !appState.isPaused) lastStudyTickTs = Date.now();
       }
       if (appState.isPlaying && !appState.isPaused) {
-        day.studySec += 1;
-        appState.sessionTimerSec += 1;
-        if (!studyTracker.itemTimes) studyTracker.itemTimes = {};
-        const itemKey = getActiveItemKey();
-        if (itemKey) {
-          studyTracker.itemTimes[itemKey] = (studyTracker.itemTimes[itemKey] || 0) + 1;
-          const badgeEl = document.querySelector(`[data-item-time="${itemKey}"]`);
-          if (badgeEl) {
-            const secNow = studyTracker.itemTimes[itemKey];
-            const info = getItemFrequencyInfo(secNow);
-            badgeEl.className = `px-2 py-0.5 rounded-md border text-[11px] font-bold ${info.badgeCls}`;
-            badgeEl.textContent = `${info.dot} ${formatItemMiniTime(secNow)}`;
-          }
-          const barEl = document.querySelector(`[data-item-bar="${itemKey}"]`);
-          if (barEl) {
-            const secNow = studyTracker.itemTimes[itemKey];
-            const info = getItemFrequencyInfo(secNow);
-            barEl.className = `h-full rounded-full transition-all duration-300 ${info.barCls}`;
-            barEl.style.width = `${info.pct}%`;
-          }
+        const now = Date.now();
+        if (!lastStudyTickTs) {
+          lastStudyTickTs = now;
+          return;
         }
-        const nowTsVal = Date.now();
-        const label = getActiveStudyLabel();
-        let sess = currentLiveSessionId ? studyTracker.sessions.find(s => s.id === currentLiveSessionId) : null;
-        if (!sess || sess.date !== key || (nowTsVal - sess.endTs) > 120000 || sess.label !== label) {
-          currentLiveSessionId = 'ses_' + nowTsVal;
-          sess = { id: currentLiveSessionId, date: key, startTs: nowTsVal, endTs: nowTsVal, durationSec: 1, label };
-          studyTracker.sessions.unshift(sess);
-          if (studyTracker.sessions.length > 250) studyTracker.sessions.length = 250;
-        } else {
-          sess.endTs = nowTsVal;
-          sess.durationSec += 1;
+        const deltaSec = Math.floor((now - lastStudyTickTs) / 1000);
+        if (deltaSec >= 1) {
+          const safeDelta = Math.min(deltaSec, 14400); // cap at 4h per wake jump for safety
+          lastStudyTickTs += deltaSec * 1000;
+          day.studySec += safeDelta;
+          appState.sessionTimerSec += safeDelta;
+          if (!studyTracker.itemTimes) studyTracker.itemTimes = {};
+          const itemKey = getActiveItemKey();
+          if (itemKey) {
+            studyTracker.itemTimes[itemKey] = (studyTracker.itemTimes[itemKey] || 0) + safeDelta;
+            const badgeEl = document.querySelector(`[data-item-time="${itemKey}"]`);
+            if (badgeEl) {
+              const secNow = studyTracker.itemTimes[itemKey];
+              const info = getItemFrequencyInfo(secNow);
+              badgeEl.className = `px-2 py-0.5 rounded-md border text-[11px] font-bold ${info.badgeCls}`;
+              badgeEl.textContent = `${info.dot} ${formatItemMiniTime(secNow)}`;
+            }
+            const barEl = document.querySelector(`[data-item-bar="${itemKey}"]`);
+            if (barEl) {
+              const secNow = studyTracker.itemTimes[itemKey];
+              const info = getItemFrequencyInfo(secNow);
+              barEl.className = `h-full rounded-full transition-all duration-300 ${info.barCls}`;
+              barEl.style.width = `${info.pct}%`;
+            }
+          }
+          const label = getActiveStudyLabel();
+          let sess = currentLiveSessionId ? studyTracker.sessions.find(s => s.id === currentLiveSessionId) : null;
+          if (!sess || sess.date !== key || (now - sess.endTs) > 300000 || sess.label !== label) {
+            currentLiveSessionId = 'ses_' + now;
+            sess = { id: currentLiveSessionId, date: key, startTs: now - safeDelta * 1000, endTs: now, durationSec: safeDelta, label };
+            studyTracker.sessions.unshift(sess);
+            if (studyTracker.sessions.length > 250) studyTracker.sessions.length = 250;
+          } else {
+            sess.endTs = now;
+            sess.durationSec += safeDelta;
+          }
+          if (forceSave || safeDelta >= 5) saveStudyTracker();
         }
       } else {
+        lastStudyTickTs = 0;
         currentLiveSessionId = null;
       }
+
       const hTimer = document.getElementById('headerTimerText');
       const hDot = document.getElementById('headerTimerDot');
       if (hTimer) {
@@ -2682,6 +2747,15 @@ let _karaokeWordTimer = null;
           ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block'
           : (appState.isPaused ? 'w-2 h-2 rounded-full bg-amber-400 inline-block' : 'w-2 h-2 rounded-full bg-slate-500 inline-block');
       }
+      if (typeof updateSingleAlwaysUI === 'function') updateSingleAlwaysUI();
+    }
+
+    setInterval(() => {
+      const { day } = ensureTodayStats();
+      if (!document.hidden) {
+        day.appSec += 1;
+      }
+      syncStudyClock(false);
       trackerTickCount += 1;
       if (trackerTickCount % 5 === 0) {
         saveStudyTracker();
@@ -2689,163 +2763,185 @@ let _karaokeWordTimer = null;
           renderFieldMiniTimeline();
         }
         checkRemindersAndGoalAlert();
-        if (appState.activeTab === 'field') renderFieldTab();
-      if (appState.activeTab === 'stats') renderStatsTab();
+        if (appState.activeTab === 'stats') renderStatsTab();
       }
     }, 1000);
 
-    function renderStudyChart() {
-      const container = document.getElementById('studyChartContainer');
-      if (!container) return;
-      const goalMins = Number(studyTracker.goalMinutes) || 30;
-      const items = [];
-      const today = new Date();
-      if (chartMode === 'week') {
-        const dow = today.getDay();
-        const diffToMon = dow === 0 ? 6 : (dow - 1);
-        const monday = new Date(today);
-        monday.setDate(today.getDate() - diffToMon);
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(monday);
-          d.setDate(monday.getDate() + i);
-          const key = getLocalDateKey(d);
-          const stat = studyTracker.days[key] || { studySec: 0, appSec: 0 };
-          const mins = Math.round(stat.studySec / 60);
-          const label = ['T2','T3','T4','T5','T6','T7','CN'][i] + ' ' + d.getDate() + '/' + (d.getMonth()+1);
-          items.push({ key, label, mins, appMins: Math.round(stat.appSec / 60) });
-        }
-      } else {
-        const y = today.getFullYear();
-        const m = today.getMonth();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-          const d = new Date(y, m, dayNum);
-          const key = getLocalDateKey(d);
-          const stat = studyTracker.days[key] || { studySec: 0, appSec: 0 };
-          const mins = Math.round(stat.studySec / 60);
-          items.push({ key, label: String(dayNum), mins, appMins: Math.round(stat.appSec / 60) });
-        }
-      }
-      const maxVal = Math.max(goalMins * 1.2, ...items.map(x => x.mins), 30);
-      const goalPct = Math.min(96, Math.round((goalMins / maxVal) * 100));
+        function renderMountainClimb() {
+      const box = document.getElementById('mountainClimbCard');
+      if (!box) return;
+      const daysSec = Object.values(studyTracker.days || {}).reduce((acc, d) => acc + (Number(d && d.studySec) || 0), 0);
+      const totalAllSec = daysSec + (Number(studyTracker.manualBonusSec) || 0);
+      const totalHours = totalAllSec / 3600;
+      const maxHours = 600;
+      const overallPct = Math.min(100, Math.max(1.5, (totalHours / maxHours) * 100));
 
-      container.innerHTML = `
-        <div class="relative h-48 border-b border-l border-slate-200 pt-4 pb-1 px-1 flex items-end gap-${chartMode === 'week' ? '2' : '1'}">
-          <div class="absolute left-0 right-0 border-t-2 border-dashed border-rose-400 pointer-events-none z-10" style="bottom: ${goalPct}%">
-            <span class="absolute right-1 -top-4 text-[10px] font-bold text-rose-600 bg-white/90 px-1 rounded">${goalMins}p</span>
+      // Today's KPI ring (default 3.0h/day or user's goalMinutes)
+      const { day: todayObj } = ensureTodayStats();
+      const todayH = (Number(todayObj.studySec) || 0) / 3600;
+      const dailyTargetH = Math.max(0.5, (Number(studyTracker.goalMinutes) || 180) / 60);
+      const todayPct = Math.min(100, Math.round((todayH / dailyTargetH) * 100));
+      const todayRemainMin = Math.max(0, Math.round((dailyTargetH - todayH) * 60));
+
+      // 7-day average speed & ETA
+      const todayDate = new Date();
+      let last7Sec = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(todayDate);
+        d.setDate(todayDate.getDate() - i);
+        const dk = getLocalDateKey(d);
+        last7Sec += (studyTracker.days[dk] && studyTracker.days[dk].studySec) ? Number(studyTracker.days[dk].studySec) : 0;
+      }
+      const avgHPerDay = (last7Sec / 3600) / 7;
+
+      const stages = [
+        { minH: 0, targetH: 10, pace: '~3–4 ngày', icon: '🏕️', name: 'Phá băng âm thanh', desc: 'Làm quen nhịp điệu đọc tách cụm 3 từ, hết cảm giác "sợ" khi nghe tiếng Anh tốc độ tự nhiên.' },
+        { minH: 10, targetH: 50, pace: '~17 ngày', icon: '🥾', name: 'Bắt sóng từ khóa', desc: 'Tai tách được âm nối; nghe Case Study SOLAS/MARPOL bắt được 60–70% ý chính không cần nhìn chữ.' },
+        { minH: 50, targetH: 100, pace: '~33 ngày', icon: '⚡', name: 'Khởi động phản xạ', desc: 'Miệng quen với Shadowing; tự bật ra được các mẫu câu kiểm tra và mệnh lệnh Action Chunks.' },
+        { minH: 100, targetH: 200, pace: '~2,2 tháng', icon: '⛵', name: 'Giao tiếp vững vàng', desc: 'Không còn dịch ngầm sang tiếng Việt ở tình huống quen; tự tin điều hành kiểm tra định kỳ trên tàu.' },
+        { minH: 200, targetH: 400, pace: '~4,5 tháng', icon: '🎈', name: 'Nghe hiểu tự nhiên (Như trẻ em)', desc: 'Tai thích nghi đa dạng giọng thuyền viên (Ấn Độ, Philippines, Đông Âu); xử lý Pushback mượt mà.' },
+        { minH: 400, targetH: 600, pace: '~6,5 tháng', icon: '🏔️', name: 'PSCO Thực chiến Toàn diện', desc: 'Đạt ngưỡng tự do ngôn ngữ hàng hải: tranh luận kỹ thuật, giải thích Detention trôi chảy, không mệt mỏi.' }
+      ];
+
+      let curStage = stages[0];
+      for (const st of stages) {
+        if (totalHours >= st.minH) curStage = st;
+      }
+      const nextTarget = curStage.targetH;
+      const remainH = Math.max(0, nextTarget - totalHours);
+      const stagePct = Math.min(100, Math.round(((totalHours - curStage.minH) / Math.max(1, nextTarget - curStage.minH)) * 100));
+
+      // ETA calculation
+      let etaText = '🧭 Hãy nghe hôm nay để hệ thống tính tốc độ leo & ngày chạm mốc (ETA)!';
+      if (remainH <= 0) {
+        etaText = '🏆 Bạn đã chinh phục đỉnh 600h — PSCO Thực chiến Toàn diện!';
+      } else if (avgHPerDay >= 0.05) {
+        const daysNeeded = Math.ceil(remainH / avgHPerDay);
+        const etaDate = new Date(todayDate);
+        etaDate.setDate(todayDate.getDate() + daysNeeded);
+        const dd = String(etaDate.getDate()).padStart(2, '0');
+        const mm = String(etaDate.getMonth() + 1).padStart(2, '0');
+        etaText = `🧭 Tốc độ 7 ngày: <b>${avgHPerDay.toFixed(1)}h/ngày</b> · ETA chạm mốc <b>${nextTarget}h</b> vào ngày <b>${dd}/${mm}</b> (còn ~${daysNeeded} ngày)`;
+      }
+
+      // Micro-milestones every 10h
+      const flagsEarned = Math.min(60, Math.floor(totalHours / 10));
+      const next10hMark = Math.min(600, (flagsEarned + 1) * 10);
+      const remain10h = Math.max(0, next10hMark - totalHours);
+
+      const climberX = Math.round(18 + (overallPct / 100) * 284);
+      const climberY = Math.round(118 - (overallPct / 100) * 96);
+
+      // SVG 10h micro-milestone ticks along trail
+      let microTicksSvg = '';
+      for (let h = 10; h <= 600; h += 10) {
+        if ([10, 50, 100, 200, 400, 600].includes(h)) continue;
+        const p = h / maxHours;
+        const mx = Math.round(18 + p * 284);
+        const my = Math.round(118 - p * 96);
+        const hit = totalHours >= h;
+        microTicksSvg += `<circle cx="${mx}" cy="${my}" r="${hit ? '2.2' : '1.4'}" fill="${hit ? '#fbbf24' : '#475569'}" opacity="${hit ? '0.95' : '0.6'}"/>`;
+      }
+
+      // Small SVG ring for Today's KPI
+      const rRing = 16;
+      const circ = 2 * Math.PI * rRing;
+      const dashOffset = circ * (1 - todayPct / 100);
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">⛰️ Hành trình Leo Núi Nghe Hiểu (Cường độ 3h/ngày)</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">${curStage.icon} ${curStage.name}</h3>
           </div>
-          ${items.map(it => {
-            const hPct = it.mins > 0 ? Math.max(4, Math.round((it.mins / maxVal) * 100)) : 2;
-            const barColor = it.mins >= goalMins ? 'bg-emerald-500 hover:bg-emerald-600' : (it.mins > 0 ? 'bg-amber-400 hover:bg-amber-500' : 'bg-slate-200');
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold">🚩 ${flagsEarned}/60 trạm nghỉ (10h)</span>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold">🎧 ${totalHours.toFixed(2)}h / 600h</span>
+          </div>
+        </div>
+
+        <!-- Visual SVG Mountain Path + Micro-milestones + Today Ring -->
+        <div class="rounded-xl bg-slate-950/65 border border-sky-800/60 p-3 space-y-2.5 overflow-hidden">
+          <svg viewBox="0 0 320 135" class="w-full h-36 sm:h-44 select-none">
+            <defs>
+              <linearGradient id="mtnFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1"/>
+              </linearGradient>
+              <linearGradient id="trailGrad" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <polygon points="10,125 95,75 155,90 225,45 305,20 315,125" fill="url(#mtnFill)" stroke="#334155" stroke-width="1.5"/>
+            <line x1="18" y1="118" x2="302" y2="22" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4"/>
+            <line x1="18" y1="118" x2="${climberX}" y2="${climberY}" stroke="url(#trailGrad)" stroke-width="6" stroke-linecap="round"/>
+            ${microTicksSvg}
+            ${stages.map(st => {
+              const p = st.targetH / maxHours;
+              const fx = Math.round(18 + p * 284);
+              const fy = Math.round(118 - p * 96);
+              const reached = totalHours >= st.targetH;
+              return `
+                <circle cx="${fx}" cy="${fy}" r="4.5" fill="${reached ? '#10b981' : '#475569'}" stroke="#fff" stroke-width="1.2"/>
+                <text x="${fx}" y="${Math.max(12, fy - 9)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="${reached ? '#6ee7b7' : '#cbd5e1'}">${st.targetH}h</text>
+              `;
+            }).join('')}
+            <circle cx="${climberX}" cy="${climberY}" r="9" fill="#f59e0b" opacity="0.35"/>
+            <text x="${climberX}" y="${climberY + 4}" text-anchor="middle" font-size="14">🧗</text>
+          </svg>
+
+          <!-- Today's 3.0h KPI Ring + ETA Bar right under climber -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-800/80">
+            <div class="flex items-center gap-3 bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5">
+              <svg width="42" height="42" viewBox="0 0 42 42" class="shrink-0">
+                <circle cx="21" cy="21" r="${rRing}" fill="none" stroke="#1e293b" stroke-width="4.5"/>
+                <circle cx="21" cy="21" r="${rRing}" fill="none" stroke="${todayPct >= 100 ? '#10b981' : '#38bdf8'}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" transform="rotate(-90 21 21)"/>
+                <text x="21" y="24" text-anchor="middle" font-size="9" font-weight="bold" fill="#f8fafc">${todayPct}%</text>
+              </svg>
+              <div class="text-xs min-w-0">
+                <div class="font-bold text-white">🎯 Hôm nay: ${todayH.toFixed(2)}h / ${dailyTargetH.toFixed(1)}h</div>
+                <div class="text-[11px] ${todayRemainMin === 0 ? 'text-emerald-300 font-semibold' : 'text-amber-200'}">
+                  ${todayRemainMin === 0 ? '✅ Đã hoàn thành KPI hôm nay!' : `Còn thiếu ${todayRemainMin} phút để đạt KPI ngày`}
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5 text-xs flex flex-col justify-center space-y-1">
+              <div class="text-sky-200 leading-snug">${etaText}</div>
+              <div class="text-[11px] text-amber-300/90">🚩 Cờ nghỉ 10h kế tiếp (${next10hMark}h): còn <b>${remain10h.toFixed(1)}h</b> nữa</div>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <span>${curStage.desc}</span>
+            <span class="font-bold text-emerald-300">${remainH > 0 ? `Tiến độ trạm ${nextTarget}h: ${stagePct}%` : '🏆 Đạt đỉnh 600h!'}</span>
+          </div>
+        </div>
+
+        <!-- 6 Realistic Milestone Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          ${stages.map((st, idx) => {
+            const done = totalHours >= st.targetH;
+            const active = curStage.targetH === st.targetH;
             return `
-              <div class="flex-1 h-full flex flex-col justify-end items-center group relative" title="${it.key}: Học ${it.mins} phút · Mở app ${it.appMins} phút">
-                ${chartMode === 'week' || it.mins > 0 ? `<span class="text-[10px] font-bold text-slate-600 mb-0.5">${it.mins > 0 ? it.mins : ''}</span>` : ''}
-                <div class="w-full rounded-t-md ${barColor} transition-all" style="height: ${hPct}%"></div>
+              <div class="rounded-xl p-2.5 border text-xs space-y-1 ${done ? 'bg-emerald-500/20 border-emerald-400/50' : (active ? 'bg-amber-500/20 border-amber-400/60 ring-1 ring-amber-400/50' : 'bg-slate-800/60 border-slate-700/70 opacity-85')}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-base">${st.icon}</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-200'}">${st.targetH}h</span>
+                </div>
+                <div class="font-bold text-white leading-tight">Trạm ${idx + 1}: ${st.name}</div>
+                <div class="text-[10px] font-semibold text-sky-300">${st.pace}</div>
+                <div class="text-[10px] text-slate-300 leading-snug">${st.desc}</div>
               </div>
             `;
           }).join('')}
         </div>
-        <div class="flex gap-${chartMode === 'week' ? '2' : '1'} px-1 mt-1.5">
-          ${items.map((it, idx) => `
-            <div class="flex-1 text-center text-[10px] text-slate-500 font-medium truncate">${chartMode === 'week' ? it.label : (idx % 3 === 0 || idx === items.length - 1 ? it.label : '')}</div>
-          `).join('')}
-        </div>
       `;
     }
 
-
-    function renderMotivationModule(todayMins, goalMins, weekMins, monthMins, streak, weekHit) {
-      const badgeEl = document.getElementById('motivationBadge');
-      const quoteEl = document.getElementById('motivationQuoteBox');
-      const cardsEl = document.getElementById('milestoneCards');
-      if (!badgeEl || !quoteEl || !cardsEl) return;
-
-      const pct = goalMins > 0 ? Math.round((todayMins / goalMins) * 100) : 0;
-      if (todayMins >= 360) {
-        badgeEl.textContent = '👑 Kỷ lục 6 giờ/ngày!';
-      } else if (todayMins >= goalMins) {
-        badgeEl.textContent = streak >= 3 ? `🔥 Chuỗi ${streak} ngày bền bỉ` : '🎉 Đạt mục tiêu hôm nay!';
-      } else if (pct >= 50) {
-        badgeEl.textContent = `⚡ Đã đi ${pct}% chặng đường`;
-      } else {
-        badgeEl.textContent = streak > 0 ? `🔥 Giữ chuỗi ${streak} ngày` : '🚀 Khởi động hôm nay';
-      }
-
-      const quotes = [
-        { minPct: 100, text: `🌟 Tuyệt vời! Bạn đã hoàn thành ${todayMins} phút hôm nay${streak >= 2 ? ` và duy trì chuỗi ${streak} ngày liên tiếp` : ''}. Tiếng Anh phản xạ của bạn đang sắc bén lên từng ngày!` },
-        { minPct: 60, text: `💪 Bạn đã đi được ${pct}% mục tiêu hôm nay (${todayMins}/${goalMins} phút). Chỉ còn ${Math.max(0, goalMins - todayMins)} phút nữa thôi — cố gắng về đích trước khi nghỉ ngơi nhé!` },
-        { minPct: 1, text: `🎧 Bạn đã khởi động ${todayMins} phút hôm nay! Duy trì đều đặn mỗi ngày quan trọng hơn học dồn — bật chế độ Phản xạ 5s thêm ${Math.max(1, goalMins - todayMins)} phút nữa để hoàn thành mục tiêu.` },
-        { minPct: 0, text: `⚓ Hôm nay bạn chưa ghi nhận phút học nào. Chỉ cần bắt đầu 5–15 phút nghe Case Study hoặc Action Chunks ngay lúc này để giữ nhịp và nối dài chuỗi ngày học!` }
-      ];
-      const qMatch = quotes.find(q => pct >= q.minPct) || quotes[quotes.length - 1];
-      quoteEl.innerHTML = qMatch.text;
-
-      const pickNextMilestone = (val, tiers) => {
-        for (const t of tiers) {
-          if (val < t.target) return { current: val, next: t, prev: tiers[tiers.indexOf(t) - 1] || null };
-        }
-        return { current: val, next: null, prev: tiers[tiers.length - 1] };
-      };
-
-      const dayTiers = [
-        { target: 15, title: 'Khởi động (15p)' },
-        { target: 30, title: 'Vững nhịp (30p)' },
-        { target: 60, title: 'Bứt phá (1 giờ)' },
-        { target: 120, title: 'Chuyên sâu (2 giờ)' },
-        { target: 240, title: 'Cao thủ (4 giờ)' },
-        { target: 360, title: 'Kỷ lục tối đa (6 giờ)' }
-      ];
-      const weekTiers = [
-        { target: 105, title: 'Tuần Khởi đầu (15p/ngày)' },
-        { target: 210, title: 'Tuần Đều đặn (30p/ngày)' },
-        { target: 420, title: 'Tuần Vững vàng (1h/ngày)' },
-        { target: 840, title: 'Tuần Chuyên cần (2h/ngày)' },
-        { target: 1680, title: 'Tuần Bậc thầy (4h/ngày)' }
-      ];
-      const monthTiers = [
-        { target: 450, title: 'Tháng Khởi sắc (7.5 giờ)' },
-        { target: 900, title: 'Tháng Tự tin (15 giờ)' },
-        { target: 1800, title: 'Tháng Thành thạo (30 giờ)' },
-        { target: 3600, title: 'Tháng Chuyên gia (60 giờ)' },
-        { target: 7200, title: 'Tháng Huyền thoại (120 giờ)' }
-      ];
-
-      const dInfo = pickNextMilestone(todayMins, dayTiers);
-      const wInfo = pickNextMilestone(weekMins, weekTiers);
-      const mInfo = pickNextMilestone(monthMins, monthTiers);
-
-      const renderTierCard = (icon, periodTitle, valStr, info, extraText) => {
-        const nextHtml = info.next
-          ? `<div class="text-[11px] text-amber-200 font-semibold">🎯 Mục tiêu kế tiếp: <strong>${info.next.title}</strong> (còn thiếu <strong>${info.next.target - info.current} phút</strong>)</div>`
-          : `<div class="text-[11px] text-emerald-300 font-bold">🏆 Đã chinh phục mốc cao nhất!</div>`;
-        const prevHtml = info.prev
-          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[10px] font-bold">✓ Đã đạt: ${info.prev.title}</span>`
-          : `<span class="px-2 py-0.5 rounded bg-white/10 text-slate-300 text-[10px] font-semibold">Đang tiến tới mốc đầu</span>`;
-        const barPct = info.next ? Math.min(100, Math.round((info.current / info.next.target) * 100)) : 100;
-        return `
-          <div class="rounded-xl bg-slate-950/50 border border-white/15 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-cyan-200">${icon} ${periodTitle}</span>
-              <span class="text-xs font-extrabold text-white">${valStr}</span>
-            </div>
-            ${prevHtml}
-            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-teal-400 to-amber-400 transition-all" style="width:${barPct}%"></div>
-            </div>
-            ${nextHtml}
-            <div class="text-[11px] text-slate-300">${extraText}</div>
-          </div>
-        `;
-      };
-
-      cardsEl.innerHTML = [
-        renderTierCard('☀️', 'Theo Ngày', `${todayMins} phút`, dInfo, todayMins >= goalMins ? 'Bạn đã vượt chỉ tiêu ngày hôm nay!' : `Mục tiêu ngày: ${goalMins} phút.`),
-        renderTierCard('📅', 'Theo Tuần (T2–CN)', `${weekMins} phút`, wInfo, `Đạt mục tiêu ${weekHit}/7 ngày trong tuần.`),
-        renderTierCard('🗓️', 'Theo Tháng', `${Math.floor(monthMins / 60)}h ${monthMins % 60}p`, mInfo, streak >= 3 ? `🔥 Chuỗi ${streak} ngày giúp bạn tăng tốc rất nhanh!` : 'Duy trì mỗi ngày để mở khóa danh hiệu tháng.')
-      ].join('');
-    }
-
-    function renderStatsTab() {
+        function renderStatsTab() {
       const { key, day } = ensureTodayStats();
       const goalMins = Number(studyTracker.goalMinutes) || 30;
       const studyMins = Math.floor(day.studySec / 60);
@@ -2904,6 +3000,8 @@ let _karaokeWordTimer = null;
       document.getElementById('statStreak').textContent = `🔥 Chuỗi liên tiếp: ${streak} ngày`;
 
       document.getElementById('goalMinutesSelect').value = String(goalMins);
+      const mbEl = document.getElementById('manualBonusHoursInput');
+      if (mbEl && document.activeElement !== mbEl) mbEl.value = String(Number(((Number(studyTracker.manualBonusSec) || 0) / 3600).toFixed(2)));
       document.getElementById('reminderTimeInput').value = studyTracker.reminderTime || '20:00';
       document.getElementById('alertTimeInput').value = studyTracker.alertTime || '21:30';
       const yesterday = new Date(today);
@@ -2912,6 +3010,7 @@ let _karaokeWordTimer = null;
       document.getElementById('timelineDateBadge').textContent = `00:00 ${yKey} → 23:59 ${key}`;
 
       renderMotivationModule(studyMins, goalMins, Math.floor(weekSec / 60), Math.floor(monthSec / 60), streak, weekHit);
+      renderMountainClimb();
       renderStudyChart();
 
       const windowSessions = studyTracker.sessions.filter(s => s.date === yKey || s.date === key);
@@ -3181,8 +3280,113 @@ let _karaokeWordTimer = null;
       renderStudyChart();
     });
     checkRemindersAndGoalAlert();
+
+    // ==================== BACKUP / RESTORE & MANUAL TIME ====================
+    function buildBackupPayload() {
+      return {
+        app: 'PSCO_Case_Study_Buddy',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        studyTracker: studyTracker,
+        ankiState: loadStorage('psco_cases_anki_v1', {}),
+        voicePrefs: loadStorage('psco_voice_prefs_v1', {})
+      };
+    }
+
+    function applyBackupPayload(data) {
+      if (!data || typeof data !== 'object' || !data.studyTracker || !data.studyTracker.days) {
+        showToast('❌ Dữ liệu sao lưu không hợp lệ.');
+        return;
+      }
+      const st = data.studyTracker;
+      studyTracker.goalMinutes = st.goalMinutes || studyTracker.goalMinutes;
+      studyTracker.reminderTime = st.reminderTime || studyTracker.reminderTime;
+      studyTracker.alertTime = st.alertTime || studyTracker.alertTime;
+      studyTracker.manualBonusSec = Number(st.manualBonusSec) || 0;
+      studyTracker.days = st.days || {};
+      studyTracker.sessions = Array.isArray(st.sessions) ? st.sessions : [];
+      studyTracker.itemTimes = st.itemTimes || {};
+      saveStudyTracker();
+      if (data.ankiState && typeof data.ankiState === 'object') {
+        saveStorage('psco_cases_anki_v1', data.ankiState);
+      }
+      if (data.voicePrefs && typeof data.voicePrefs === 'object') {
+        saveStorage('psco_voice_prefs_v1', data.voicePrefs);
+      }
+      renderStatsTab();
+      updateAnkiStats();
+      showToast('✅ Đã khôi phục toàn bộ thời gian học & dữ liệu!');
+    }
+
+    document.getElementById('saveManualBonusBtn')?.addEventListener('click', () => {
+      const hrs = Math.max(0, Number(document.getElementById('manualBonusHoursInput')?.value || 0));
+      studyTracker.manualBonusSec = Math.round(hrs * 3600);
+      saveStudyTracker();
+      renderStatsTab();
+      showToast(`✅ Đã cập nhật giờ tích lũy cộng thêm: ${hrs} giờ!`);
+    });
+
+    document.getElementById('applyTodayMinBtn')?.addEventListener('click', () => {
+      const deltaMin = Number(document.getElementById('manualTodayAddMinInput')?.value || 0);
+      if (!deltaMin) return;
+      const { day } = ensureTodayStats();
+      day.studySec = Math.max(0, (day.studySec || 0) + Math.round(deltaMin * 60));
+      saveStudyTracker();
+      document.getElementById('manualTodayAddMinInput').value = '';
+      renderStatsTab();
+      showToast(`✅ Đã điều chỉnh hôm nay (${deltaMin > 0 ? '+' : ''}${deltaMin} phút)!`);
+    });
+
+    document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
+      const json = JSON.stringify(buildBackupPayload(), null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `psco_backup_${getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('📤 Đã tải file sao lưu JSON!');
+    });
+
+    document.getElementById('copyBackupBtn')?.addEventListener('click', async () => {
+      const json = JSON.stringify(buildBackupPayload());
+      try {
+        await navigator.clipboard.writeText(json);
+        showToast('📋 Đã copy mã sao lưu JSON vào bộ nhớ tạm!');
+      } catch (e) {
+        const inp = document.getElementById('importBackupTextInput');
+        if (inp) { inp.value = json; inp.select(); }
+        showToast('Đã điền mã JSON vào ô bên dưới để bạn copy.');
+      }
+    });
+
+    document.getElementById('importBackupFileInput')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { applyBackupPayload(JSON.parse(String(reader.result || '{}'))); }
+        catch (err) { showToast('❌ File JSON bị lỗi định dạng.'); }
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById('importBackupTextBtn')?.addEventListener('click', () => {
+      const raw = (document.getElementById('importBackupTextInput')?.value || '').trim();
+      if (!raw) return;
+      try { applyBackupPayload(JSON.parse(raw)); }
+      catch (err) { showToast('❌ Mã JSON không hợp lệ.'); }
+    });
+    
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && appState.isPlaying) { requestWakeLock(); if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); }
+      if (!document.hidden) {
+        if (typeof syncStudyClock === 'function') syncStudyClock(true);
+        if (appState.activeTab === 'stats') renderStatsTab();
+        if (appState.isPlaying) { requestWakeLock(); if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); }
+      }
     });
 
     window.refreshAndroidVoices = function() {
@@ -3268,6 +3472,7 @@ let _karaokeWordTimer = null;
       document.getElementById('memPrevBtn')?.click() || document.getElementById('qaPrevBtn')?.click();
     });
 
+    document.getElementById('globalStopBtn')?.addEventListener('click', () => stopAllAudio());
     document.getElementById('globalNextBtn')?.addEventListener('click', () => {
       if (appState.activeFieldPlaying) { document.getElementById('fieldNextBtn')?.click(); return; }
       if (appState.activeQaSegId) { document.getElementById('qaNextBtn')?.click(); return; }
