@@ -112,7 +112,8 @@
               <option value="2500" selected>Nghỉ 2.5s</option>
               <option value="3500">Nghỉ 3.5s</option>
             </select>
-            <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-300 text-xs rounded-lg px-2 py-1 max-w-[155px]" aria-label="Chọn giọng đọc nam"><option value="">🎙️ Giọng nam trầm</option></select>
+            <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-300 text-xs rounded-lg px-2 py-1 max-w-[140px]" aria-label="Chọn giọng người đọc/hỏi"><option value="">🎙️ Đọc/Hỏi</option></select>
+            <select id="responderVoiceSelect" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs rounded-lg px-2 py-1 max-w-[140px]" aria-label="Chọn giọng người trả lời"><option value="">💬 Trả lời</option></select>
             <button id="testVoiceBtn" type="button" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-medium transition" title="Nghe thử giọng đang chọn">🔊 Thử</button>
             <button id="expressiveBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" title="Bật/Tắt đọc có nhấn nhá, lên xuống giọng">🎭 Nhấn nhá: BẬT</button>
           </div>
@@ -132,17 +133,16 @@
   </header>
 
   <!-- Native MP3 Background Player -->
-  <div class="bg-slate-100 border-b border-slate-200 px-4 py-2">
+  <div id="globalAudioControlBar" class="bg-slate-900/95 border-b border-slate-700 px-3 sm:px-4 py-2 text-white shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="font-semibold text-slate-700">🎧 Nghe MP3 dưới nền (tắt màn hình vẫn phát + nút Play/Pause màn hình khóa):</span>
-        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-900 text-white font-medium hover:bg-slate-800 transition">
-          Chọn file MP3/M4A
-          <input id="mp3FileInput" type="file" accept="audio/*" class="hidden" />
-        </label>
-        <span id="mp3FileName" class="text-slate-500 hidden sm:inline">Chưa chọn file</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="globalPrevBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold transition">⏮ Prev</button>
+        <button id="globalPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold shadow transition">▶ Play</button>
+        <button id="globalNextBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold transition">⏭ Next</button>
       </div>
-      <audio id="nativeMp3Player" controls class="h-8 max-w-xs hidden"></audio>
+      <div class="flex items-center gap-2">
+        <button id="globalSingleAlwaysBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold transition" title="Lặp đi lặp lại đúng 1 câu/bài nhỏ hiện tại">🔁 Always Play (1 câu): TẮT</button>
+      </div>
     </div>
   </div>
 
@@ -487,11 +487,16 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       activeSegIdx: 0,
       caseSearch: '',
       selectedVoiceURI: '',
+      responderVoiceURI: '',
       speechRate: 0.75,
-      basePitch: 0.76,
+      basePitch: 0.88,
+      readerPitch: 0.88,
+      responderPitch: 1.06,
       expressiveMode: true,
+      singleAlwaysPlay: false,
       sessionTimerSec: 0,
       androidVoiceName: '',
+      responderAndroidVoiceName: '',
       pauseGapMs: 2500,
       isPlaying: false,
       isPaused: false,
@@ -611,6 +616,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       updateQaBarUI();
       if (typeof updateVocabBarUI === 'function') updateVocabBarUI();
       if (typeof updateMemBarUI === 'function') updateMemBarUI();
+      if (typeof updateSingleAlwaysUI === 'function') updateSingleAlwaysUI();
     }
 
     function resumeCurrentPlayback() {
@@ -765,15 +771,37 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       return voices.find(v => v.lang.toLowerCase().startsWith('vi')) || null;
     }
 
+    function getPreferredVoiceForRole(lang, role = 'reader') {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const targetURI = role === 'responder' ? appState.responderVoiceURI : appState.selectedVoiceURI;
+      if (targetURI) {
+        const match = voices.find(v => v.voiceURI === targetURI);
+        if (match) return match;
+      }
+      if (role === 'responder') {
+        const enVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+        const alt = enVoices.find(v => v.voiceURI !== appState.selectedVoiceURI && /female|samantha|victoria|karen|zira|aria|jenny|libby/i.test(v.name))
+          || enVoices.find(v => v.voiceURI !== appState.selectedVoiceURI);
+        if (alt) return alt;
+      }
+      return getPreferredMaleVoice(lang);
+    }
+
     function populateVoiceDropdown() {
       if (!('speechSynthesis' in window)) return;
       const sel = document.getElementById('voiceSelect');
-      if (!sel) return;
+      const rSel = document.getElementById('responderVoiceSelect');
       const enVoices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en'));
       if (!enVoices.length) return;
       const best = getPreferredMaleVoice('en-US');
       if (!appState.selectedVoiceURI && best) appState.selectedVoiceURI = best.voiceURI;
-      sel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.selectedVoiceURI ? 'selected' : ''}>🎙️ ${v.name.slice(0, 22)}</option>`).join('');
+      if (!appState.responderVoiceURI) {
+        const alt = enVoices.find(v => v.voiceURI !== appState.selectedVoiceURI) || best;
+        if (alt) appState.responderVoiceURI = alt.voiceURI;
+      }
+      if (sel) sel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.selectedVoiceURI ? 'selected' : ''}>🎙️ ${v.name.slice(0, 20)}</option>`).join('');
+      if (rSel) rSel.innerHTML = enVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === appState.responderVoiceURI ? 'selected' : ''}>💬 ${v.name.slice(0, 20)}</option>`).join('');
     }
 
     window._androidTtsCallbacks = window._androidTtsCallbacks || {};
@@ -804,12 +832,15 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
             clearTimeout(timer);
             resolve(token === appState.audioToken ? (appState.isPaused ? 'paused' : true) : false);
           };
-          window.AndroidTTS.speak(uttId, text, lang, rate, pitch, appState.androidVoiceName || '');
+          const role = (hook && hook.role) ? hook.role : 'reader';
+          const vName = (role === 'responder' && appState.responderAndroidVoiceName) ? appState.responderAndroidVoiceName : (appState.androidVoiceName || '');
+          window.AndroidTTS.speak(uttId, text, lang, rate, pitch, vName);
           return;
         }
         if (!('speechSynthesis' in window)) { resolve(false); return; }
         const u = new SpeechSynthesisUtterance(text);
-        const voice = getPreferredMaleVoice(lang);
+        const role = (hook && hook.role) ? hook.role : 'reader';
+        const voice = getPreferredVoiceForRole(lang, role);
         if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = lang; }
         u.pitch = pitch;
         u.rate = rate;
@@ -822,28 +853,28 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       });
     }
 
-    function buildExpressiveSegments(text, lang, rate) {
-      const bp = appState.basePitch || 0.76;
+    function buildExpressiveSegments(text, lang, rate, role = 'reader') {
+      const bp = role === 'responder'
+        ? (appState.responderPitch || 1.06)
+        : (appState.readerPitch || appState.basePitch || 0.88);
       const trimmed = text.trim();
       if (!appState.expressiveMode || !lang.startsWith('en') || trimmed.split(/\s+/).length <= 3) {
         let p = bp;
         if (lang.startsWith('en')) {
-          if (trimmed.endsWith('?')) p = Math.min(1.25, bp + 0.10);
-          else if (trimmed.endsWith('!')) p = Math.max(0.55, bp - 0.03);
-        } else { p = Math.min(1.1, bp + 0.08); }
+          if (trimmed.endsWith('?')) p = Math.min(1.32, bp + 0.14);
+          else if (trimmed.endsWith('!')) p = Math.min(1.22, bp + 0.05);
+        } else { p = Math.min(1.12, bp + 0.06); }
         return [{ text: trimmed, rate, pitch: p, pauseAfter: 0 }];
       }
 
       const isQuestion = trimmed.endsWith('?');
       const isWhQuestion = /^(what|why|how|when|where|who|which|whose)\b/i.test(trimmed);
-      // Split naturally at commas, semicolons, em-dashes, colons (keeping punctuation attached)
       const rawParts = trimmed.split(/(?<=[,;—:])\s+/).map(s => s.trim()).filter(Boolean);
       const parts = [];
       for (const part of rawParts) {
-        // Also gently split long clauses at strong conjunctions if > 9 words
         const words = part.split(/\s+/);
-        if (words.length > 9) {
-          const splitIdx = words.findIndex((w, i) => i >= 3 && i <= words.length - 3 && /^(and|but|because|while|whereas|if|unless|when|before|after)$/i.test(w));
+        if (words.length > 6) {
+          const splitIdx = words.findIndex((w, i) => i >= 2 && i <= words.length - 3 && /^(and|but|or|because|while|whereas|if|unless|when|before|after|until|under|without|during|that|which)$/i.test(w));
           if (splitIdx > 0) {
             parts.push(words.slice(0, splitIdx).join(' '));
             parts.push(words.slice(splitIdx).join(' '));
@@ -856,127 +887,39 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       return parts.map((segText, idx) => {
         const isFirst = idx === 0;
         const isLast = idx === parts.length - 1;
+        const hasKeyTerm = /\b(detained|operational|rectified|cleared|never|must|immediately|not|SOLAS|MARPOL|Code\s*30|unseaworthy)\b/i.test(segText);
         let segPitch = bp;
         let segRate = rate;
-        let pauseAfter = isLast ? 0 : 190;
+        let pauseAfter = isLast ? 0 : (hasKeyTerm ? 240 : 170);
 
         if (isQuestion) {
           if (isWhQuestion) {
-            // Wh-questions: energetic emphasis at start, warm drop at end
-            segPitch = isFirst ? Math.min(1.22, bp + 0.12) : (isLast ? bp : Math.min(1.15, bp + 0.05));
-            segRate = isFirst ? Math.max(0.42, rate * 0.93) : rate;
+            segPitch = isFirst ? Math.min(1.30, bp + 0.14) : (isLast ? Math.max(0.65, bp - 0.04) : Math.min(1.22, bp + 0.06));
+            segRate = isFirst ? Math.max(0.45, rate * 0.94) : rate;
           } else {
-            // Yes/No questions: steady start, clear rising pitch at end
-            segPitch = isLast ? Math.min(1.28, bp + 0.16) : (isFirst ? bp : Math.min(1.18, bp + 0.06));
-            segRate = isLast ? Math.max(0.42, rate * 0.94) : rate;
+            // Yes/No question: clear natural rising intonation on the final phrase
+            segPitch = isLast ? Math.min(1.36, bp + 0.22) : (isFirst ? bp : Math.min(1.20, bp + 0.08));
+            segRate = isLast ? Math.max(0.45, rate * 0.95) : Math.min(1.35, rate * 1.02);
           }
-        } else if (/^(yes|no|actually|for sure|captain|chief|looking at|under|however|therefore)[,!—\s]/i.test(segText) && isFirst) {
-          // Punchy conversational opener
-          segPitch = Math.min(1.20, bp + 0.10);
-          segRate = Math.max(0.42, rate * 0.92);
-          pauseAfter = isLast ? 0 : 220;
         } else {
-          // Narrative cadence: slightly lifted opening, natural mid, warm grounded cadence at end
-          if (parts.length === 1) {
-            segPitch = bp;
-          } else if (isFirst) {
-            segPitch = Math.min(1.18, bp + 0.06);
-            segRate = rate;
-          } else if (isLast) {
-            segPitch = Math.max(0.55, bp - 0.04);
-            segRate = Math.max(0.42, rate * 0.96);
+          if (isFirst && parts.length > 1) {
+            segPitch = Math.min(1.24, bp + 0.07);
+            segRate = Math.min(1.35, rate * 1.03);
+          } else if (isLast && parts.length > 1) {
+            segPitch = Math.max(0.65, bp - 0.09);
+            segRate = Math.max(0.45, rate * 0.92);
           } else {
-            segPitch = Math.min(1.15, bp + 0.03);
+            segPitch = hasKeyTerm ? Math.min(1.25, bp + 0.05) : bp;
+            segRate = hasKeyTerm ? Math.max(0.45, rate * 0.94) : rate;
           }
         }
         return { text: segText, rate: segRate, pitch: segPitch, pauseAfter };
       });
     }
 
-    let _karaokeWordTimer = null;
-    const _karaokeState = { line1Words: [], line2Words: [], activeLine: null };
-
-    function clearKaraokeTimer() {
-      if (_karaokeWordTimer) { clearInterval(_karaokeWordTimer); _karaokeWordTimer = null; }
-    }
-
-    function setKaraokeContent({ label1 = '', text1 = '', vi1 = '', label2 = '', text2 = '', vi2 = '' }) {
-      clearKaraokeTimer();
-      const box = document.getElementById('karaokeBox');
-      if (!box) return;
-      if (!text1 && !text2) {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-
-      const renderTokens = (el, txt) => {
-        const tokens = String(txt || '').split(/\s+/).filter(Boolean);
-        el.innerHTML = tokens.map((w, idx) => `<span class="k-word-idle" data-kidx="${idx}">${w}</span>`).join(' ');
-        return tokens;
-      };
-
-      const w1 = document.getElementById('karaokeLine1Wrap');
-      const w2 = document.getElementById('karaokeLine2Wrap');
-      document.getElementById('karaokeLabel1').textContent = label1 || '📖 Nội dung';
-      _karaokeState.line1Words = renderTokens(document.getElementById('karaokeText1'), text1);
-      const vi1El = document.getElementById('karaokeVi1');
-      vi1El.textContent = vi1 || '';
-      vi1El.classList.toggle('hidden', !vi1);
-      document.getElementById('karaokeStatus1').textContent = '';
-      w1.classList.remove('ring-2', 'ring-amber-400', 'bg-slate-800');
-
-      if (text2) {
-        w2.classList.remove('hidden');
-        document.getElementById('karaokeLabel2').textContent = label2 || '💬 Trả lời';
-        _karaokeState.line2Words = renderTokens(document.getElementById('karaokeText2'), text2);
-        const vi2El = document.getElementById('karaokeVi2');
-        vi2El.textContent = vi2 || '';
-        vi2El.classList.toggle('hidden', !vi2);
-        document.getElementById('karaokeStatus2').textContent = '';
-        w2.classList.remove('ring-2', 'ring-teal-400', 'bg-slate-800');
-      } else {
-        w2.classList.add('hidden');
-        _karaokeState.line2Words = [];
-      }
-    }
-
-    function resetKaraokeLine(lineKey) {
-      const containerId = lineKey === 'line2' ? 'karaokeText2' : 'karaokeText1';
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      el.querySelectorAll('span[data-kidx]').forEach(sp => { sp.className = 'k-word-idle'; });
-    }
-
-    function highlightKaraokeRange(lineKey, activeIdx, doneBeforeIdx) {
-      if (!lineKey) return;
-      const containerId = lineKey === 'line2' ? 'karaokeText2' : 'karaokeText1';
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      const spans = el.querySelectorAll('span[data-kidx]');
-      spans.forEach((sp, idx) => {
-        if (idx === activeIdx) sp.className = 'k-word-active';
-        else if (idx < doneBeforeIdx) sp.className = 'k-word-done';
-        else sp.className = 'k-word-idle';
-      });
-    }
-
-    function setKaraokeActiveLine(lineKey, statusText = '') {
-      const w1 = document.getElementById('karaokeLine1Wrap');
-      const w2 = document.getElementById('karaokeLine2Wrap');
-      const s1 = document.getElementById('karaokeStatus1');
-      const s2 = document.getElementById('karaokeStatus2');
-      if (!w1 || !w2) return;
-      w1.classList.toggle('ring-2', lineKey === 'line1');
-      w1.classList.toggle('ring-amber-400', lineKey === 'line1');
-      w2.classList.toggle('ring-2', lineKey === 'line2');
-      w2.classList.toggle('ring-teal-400', lineKey === 'line2');
-      if (s1) s1.textContent = lineKey === 'line1' ? statusText : '';
-      if (s2) s2.textContent = lineKey === 'line2' ? statusText : '';
-    }
-
     async function speakUtterance(text, lang, rate, token, kOpts = null) {
-      const segs = buildExpressiveSegments(text, lang, rate);
+      const role = (kOpts && kOpts.role) ? kOpts.role : 'reader';
+      const segs = buildExpressiveSegments(text, lang, rate, role);
       const lineKey = kOpts && kOpts.line ? kOpts.line : null;
       if (lineKey) {
         resetKaraokeLine(lineKey);
@@ -1007,14 +950,15 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           }, stepMs);
         }
 
-        const res = await speakRawChunk(seg.text, lang, seg.rate, seg.pitch, token, lineKey ? {
+        const chunkHook = lineKey ? {
+          role,
           onBoundaryWord: (charIdx) => {
-            // Map charIdx in seg.text to local word index when browser provides native boundary
             const prefix = seg.text.slice(0, charIdx).trim();
             const localIdx = prefix ? Math.min(wordCount - 1, prefix.split(/\s+/).length) : 0;
             highlightKaraokeRange(lineKey, startWord + localIdx, startWord + localIdx);
           }
-        } : null);
+        } : { role };
+        const res = await speakRawChunk(seg.text, lang, seg.rate, seg.pitch, token, chunkHook);
 
         clearKaraokeTimer();
         if (lineKey && wordCount > 0) {
@@ -1231,7 +1175,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
               badge.textContent = `Lặp ${rep}/10 (${rep === 1 ? '0.70x' : '0.58x'} · Nghỉ 4s)`;
               appState.activeMemSubInfo = `Lặp ${rep}/10 (${rep === 1 ? '0.70x' : '0.58x'}) · Nghỉ 4s`;
               updateMemBarUI();
-              const r = await speakUtterance(step.text, 'en-US', chunkRate, token);
+              const r = await speakUtterance(step.text, 'en-US', chunkRate, token, { role: step.role || 'reader' });
               if (r === false) break;
               if (r === 'paused') { pausedChunk = true; break; }
               if (appState.jumpToIndex !== null) break;
@@ -1275,6 +1219,9 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
               if (!(await sleepMs(2500, token))) break;
             }
             if (!(await sleepMs(1000, token))) break;
+          }
+          if (appState.singleAlwaysPlay && token === appState.audioToken && appState.jumpToIndex === null) {
+            sIdx -= 1;
           }
         }
         if (!appState.keepAlwaysOn || token !== appState.audioToken) break;
@@ -1389,7 +1336,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           // Lượt 1: Hỏi -> Ngừng 4s -> Đáp (0.70x) -> Dừng 5s
           badge.textContent = `Câu ${i + 1} · Lượt 1 (0.70x)`;
           setActiveStepPill(1);
-          const rQ1 = await speakUtterance(q, 'en-US', 0.7, token, { line: 'line1' });
+          const rQ1 = await speakUtterance(q, 'en-US', 0.7, token, { line: 'line1', role: 'reader' });
           if (rQ1 === false) break;
           if (appState.jumpToIndex !== null) { i = appState.jumpToIndex - 1; appState.jumpToIndex = null; continue; }
           if (rQ1 === 'paused') { if (!(await waitIfPaused(token))) break; i -= 1; continue; }
@@ -1402,7 +1349,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           if (appState.skipDelta) { const d = appState.skipDelta; appState.skipDelta = 0; i = Math.max(-1, Math.min(qaList.length - 2, i + d - 1)); continue; }
 
           setActiveStepPill(3);
-          const rA1 = await speakUtterance(a, 'en-US', 0.7, token, { line: 'line2' });
+          const rA1 = await speakUtterance(a, 'en-US', 0.7, token, { line: 'line2', role: 'responder' });
           if (rA1 === false) break;
           if (appState.jumpToIndex !== null) { i = appState.jumpToIndex - 1; appState.jumpToIndex = null; continue; }
           if (rA1 === 'paused') { if (!(await waitIfPaused(token))) break; i -= 1; continue; }
@@ -1430,7 +1377,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           if (appState.skipDelta) { const d = appState.skipDelta; appState.skipDelta = 0; i = Math.max(-1, Math.min(qaList.length - 2, i + d - 1)); continue; }
 
           setActiveStepPill(3);
-          const rA2 = await speakUtterance(a, 'en-US', 0.5, token, { line: 'line2' });
+          const rA2 = await speakUtterance(a, 'en-US', 0.5, token, { line: 'line2', role: 'responder' });
           if (rA2 === false) break;
           if (appState.jumpToIndex !== null) { i = appState.jumpToIndex - 1; appState.jumpToIndex = null; continue; }
           if (rA2 === 'paused') { if (!(await waitIfPaused(token))) break; i -= 1; continue; }
@@ -1439,6 +1386,8 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           setActiveStepPill(4);
           if (!(await sleepMs(1500, token))) break;
           if (appState.jumpToIndex !== null) { i = appState.jumpToIndex - 1; appState.jumpToIndex = null; continue; }
+          if (appState.skipDelta) { const d = appState.skipDelta; appState.skipDelta = 0; i = Math.max(-1, Math.min(qaList.length - 2, i + d - 1)); continue; }
+          if (appState.singleAlwaysPlay) { i -= 1; continue; }
         }
         if (!appState.keepAlwaysOn || token !== appState.audioToken) break;
       }
@@ -1446,6 +1395,86 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
     }
 
     // Anki 10x Playback (EN -> VI -> Repeat 10x -> Example EN + VI -> Loop)
+    const IRREGULAR_VERBS = {
+      uphold: 'uphold, upheld', upholded: 'uphold, upheld', upheld: 'uphold, upheld',
+      withhold: 'withhold, withheld', withheld: 'withhold, withheld',
+      hold: 'hold, held', held: 'hold, held',
+      keep: 'keep, kept', kept: 'keep, kept',
+      make: 'make, made', made: 'make, made',
+      take: 'take, took, taken', took: 'take, took, taken', taken: 'take, took, taken',
+      undertake: 'undertake, undertook, undertaken', undertook: 'undertake, undertook, undertaken', undertaken: 'undertake, undertook, undertaken',
+      give: 'give, gave, given', gave: 'give, gave, given', given: 'give, gave, given',
+      find: 'find, found', found: 'find, found',
+      show: 'show, showed, shown', shown: 'show, showed, shown',
+      leave: 'leave, left', left: 'leave, left',
+      pay: 'pay, paid', paid: 'pay, paid',
+      send: 'send, sent', sent: 'send, sent',
+      bring: 'bring, brought', brought: 'bring, brought',
+      set: 'set, set',
+      run: 'run, ran, run', ran: 'run, ran, run',
+      fall: 'fall, fell, fallen', fell: 'fall, fell, fallen', fallen: 'fall, fell, fallen',
+      break: 'break, broke, broken', broke: 'break, broke, broken', broken: 'break, broke, broken',
+      lose: 'lose, lost', lost: 'lose, lost',
+      meet: 'meet, met', met: 'meet, met',
+      read: 'read, read',
+      speak: 'speak, spoke, spoken', spoke: 'speak, spoke, spoken', spoken: 'speak, spoke, spoken',
+      write: 'write, wrote, written', wrote: 'write, wrote, written', written: 'write, wrote, written',
+      go: 'go, went, gone', went: 'go, went, gone', gone: 'go, went, gone',
+      come: 'come, came, come', came: 'come, came, come',
+      see: 'see, saw, seen', saw: 'see, saw, seen', seen: 'see, saw, seen',
+      know: 'know, knew, known', knew: 'know, knew, known', known: 'know, knew, known',
+      understand: 'understand, understood', understood: 'understand, understood',
+      withdraw: 'withdraw, withdrew, withdrawn', withdrew: 'withdraw, withdrew, withdrawn', withdrawn: 'withdraw, withdrew, withdrawn',
+      overcome: 'overcome, overcame, overcome', overcame: 'overcome, overcame, overcome',
+      undergo: 'undergo, underwent, undergone', underwent: 'undergo, underwent, undergone', undergone: 'undergo, underwent, undergone',
+      forbid: 'forbid, forbade, forbidden', forbade: 'forbid, forbade, forbidden', forbidden: 'forbid, forbade, forbidden',
+      sink: 'sink, sank, sunk', sank: 'sink, sank, sunk', sunk: 'sink, sank, sunk',
+      strike: 'strike, struck', struck: 'strike, struck',
+      burn: 'burn, burnt', burnt: 'burn, burnt',
+      build: 'build, built', built: 'build, built',
+      cut: 'cut, cut',
+      shut: 'shut, shut',
+      let: 'let, let',
+      put: 'put, put',
+      wear: 'wear, wore, worn', wore: 'wear, wore, worn', worn: 'wear, wore, worn',
+      tear: 'tear, tore, torn', tore: 'tear, tore, torn', torn: 'tear, tore, torn',
+      drive: 'drive, drove, driven', drove: 'drive, drove, driven', driven: 'drive, drove, driven',
+      rise: 'rise, rose, risen', rose: 'rise, rose, risen', risen: 'rise, rose, risen',
+      begin: 'begin, began, begun', began: 'begin, began, begun', begun: 'begin, began, begun',
+      choose: 'choose, chose, chosen', chose: 'choose, chose, chosen', chosen: 'choose, chose, chosen',
+      become: 'become, became, become', became: 'become, became, become',
+      get: 'get, got, gotten', got: 'get, got, gotten',
+      stand: 'stand, stood', stood: 'stand, stood',
+      lead: 'lead, led', led: 'lead, led',
+      mean: 'mean, meant', meant: 'mean, meant',
+      hear: 'hear, heard', heard: 'hear, heard',
+      tell: 'tell, told', told: 'tell, told',
+      say: 'say, said', said: 'say, said',
+      seek: 'seek, sought', sought: 'seek, sought',
+      bear: 'bear, bore, borne', bore: 'bear, bore, borne', borne: 'bear, bore, borne',
+      bind: 'bind, bound', bound: 'bind, bound',
+      catch: 'catch, caught', caught: 'catch, caught',
+      teach: 'teach, taught', taught: 'teach, taught',
+      think: 'think, thought', thought: 'think, thought',
+      throw: 'throw, threw, thrown', threw: 'throw, threw, thrown', thrown: 'throw, threw, thrown',
+      blow: 'blow, blew, blown', blew: 'blow, blew, blown', blown: 'blow, blew, blown',
+      draw: 'draw, drew, drawn', drew: 'draw, drew, drawn', drawn: 'draw, drew, drawn',
+      feel: 'feel, felt', felt: 'feel, felt',
+      spend: 'spend, spent', spent: 'spend, spent',
+      lend: 'lend, lent', lent: 'lend, lent',
+      bend: 'bend, bent', bent: 'bend, bent',
+      sweep: 'sweep, swept', swept: 'sweep, swept',
+      freeze: 'freeze, froze, frozen', froze: 'freeze, froze, frozen', frozen: 'freeze, froze, frozen',
+      seal: null
+    };
+    function findIrregularVerbForms(phrase, exEn = '') {
+      const tokens = `${phrase || ''} ${exEn || ''}`.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+      for (const t of tokens) {
+        if (IRREGULAR_VERBS[t]) return IRREGULAR_VERBS[t];
+      }
+      return '';
+    }
+
     async function playAnkiAudio(phrase, vi, exEn, exVi, loopForever) {
       stopAllAudio();
       const vocabRate = Math.max(0.48, Number((appState.speechRate * 0.80).toFixed(2)));
@@ -1497,6 +1526,18 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
         if (!(await sleepMs(700, token))) break;
         if (hasViVoice) { if (!(await speakUtterance(exVi, 'vi-VN', 1.0, token))) break; }
         else { if (!(await sleepMs(2200, token))) break; }
+
+        const irr = findIrregularVerbForms(phrase, exEn);
+        if (irr && token === appState.audioToken) {
+          for (let ir = 1; ir <= 2; ir++) {
+            if (token !== appState.audioToken) break;
+            badge.classList.remove('hidden');
+            badge.textContent = `🔄 Bất quy tắc (${ir}/2): ${irr}`;
+            if (!(await sleepMs(550, token))) break;
+            if (!(await speakUtterance(irr, 'en-US', vocabRate, token))) break;
+          }
+          badge.classList.add('hidden');
+        }
 
         if (!loopForever || token !== appState.audioToken) break;
         await sleepMs(1200, token);
@@ -1593,7 +1634,27 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           } else {
             if (!(await sleepMs(2200, token))) break;
           }
-          if (!(await sleepMs(1000, token))) break;
+
+          const irrVg = findIrregularVerbForms(card.phrase, card.exEn);
+          if (irrVg && token === appState.audioToken) {
+            let pausedIrr = false;
+            for (let ir = 1; ir <= 2; ir++) {
+              if (token !== appState.audioToken || appState.jumpToIndex !== null) break;
+              badge.classList.remove('hidden');
+              badge.textContent = `🔄 Bất quy tắc (${ir}/2): ${irrVg}`;
+              if (!(await sleepMs(500, token))) break;
+              const ri = await speakUtterance(irrVg, 'en-US', vocabRate, token);
+              if (ri === false) break;
+              if (ri === 'paused') { pausedIrr = true; break; }
+            }
+            badge.classList.add('hidden');
+            if (pausedIrr) { if (!(await waitIfPaused(token))) break; idx -= 1; continue; }
+          }
+
+          if (token !== appState.audioToken) break;
+          if (appState.jumpToIndex !== null) { idx = appState.jumpToIndex - 1; appState.jumpToIndex = null; continue; }
+          if (appState.singleAlwaysPlay) { idx -= 1; continue; }
+          await sleepMs(1000, token);
         }
         if (!appState.keepAlwaysOn || token !== appState.audioToken) break;
       }
@@ -1832,6 +1893,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
               <div class="flex items-center gap-2">
                 <button id="memPrevBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">⏮ Trước</button>
                 <button id="memMasterPlayPauseBtn" type="button" class="px-4 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold shadow transition">▶ Phát học thuộc</button>
+                <button id="memSingleAlwaysBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-200 text-xs font-bold transition" title="Nghe đi lặp lại đúng 1 câu/bước hiện tại">🔁 Always 1 câu</button>
                 <button id="memNextBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">⏭ Sau</button>
                 <button id="memMasterStopBtn" type="button" class="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">⏹ Dừng</button>
               </div>
@@ -2709,8 +2771,6 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       if (remainMs <= 0) {
         cancelSleepTimer(true);
         stopAllAudio();
-        const mp3 = document.getElementById('nativeMp3Player');
-        if (mp3 && !mp3.paused) mp3.pause();
         showToast('🌙 Đã hết giờ hẹn! Âm thanh đã tự động tắt.');
         return;
       }
@@ -2925,12 +2985,6 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       renderStudyChart();
     });
     checkRemindersAndGoalAlert();
-    document.getElementById('mp3FileInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0]; if (!file) return;
-      const player = document.getElementById('nativeMp3Player');
-      player.src = URL.createObjectURL(file); player.classList.remove('hidden');
-      document.getElementById('mp3FileName').textContent = file.name; player.play().catch(() => {});
-    });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && appState.isPlaying) { requestWakeLock(); if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); }
     });
@@ -2956,6 +3010,19 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           const label = `${tag} · ${v.locale}${net} #${idx + 1}`;
           return `<option value="${v.name}" ${v.name === appState.androidVoiceName ? 'selected' : ''}>${label}</option>`;
         }).join('');
+        const rSel = document.getElementById('responderVoiceSelect');
+        if (rSel) {
+          if (!appState.responderAndroidVoiceName) {
+            const second = list.find(v => v.name !== appState.androidVoiceName) || list[0];
+            appState.responderAndroidVoiceName = second.name;
+          }
+          rSel.innerHTML = list.map((v, idx) => {
+            const tag = v.male ? '💬 Nam' : '💬 Giọng';
+            const net = v.network ? ' (Mạng)' : '';
+            const label = `${tag} · ${v.locale}${net} #${idx + 1}`;
+            return `<option value="${v.name}" ${v.name === appState.responderAndroidVoiceName ? 'selected' : ''}>${label}</option>`;
+          }).join('');
+        }
       } catch (e) {}
     };
     if (window.AndroidTTS) {
@@ -2966,12 +3033,90 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       populateVoiceDropdown();
       window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
     }
+    function updateSingleAlwaysUI() {
+      const gBtn = document.getElementById('globalSingleAlwaysBtn');
+      const mBtn = document.getElementById('memSingleAlwaysBtn');
+      const gPlayBtn = document.getElementById('globalPlayPauseBtn');
+      if (gBtn) {
+        gBtn.textContent = appState.singleAlwaysPlay ? '🔁 Always Play (1 câu): BẬT' : '🔁 Always Play (1 câu): TẮT';
+        gBtn.className = appState.singleAlwaysPlay
+          ? 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold transition';
+      }
+      if (mBtn) {
+        mBtn.textContent = appState.singleAlwaysPlay ? '🔁 Always 1 câu: BẬT' : '🔁 Always 1 câu';
+        mBtn.className = appState.singleAlwaysPlay
+          ? 'px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow transition'
+          : 'px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-200 text-xs font-bold transition';
+      }
+      if (gPlayBtn) {
+        gPlayBtn.textContent = (appState.isPlaying && !appState.isPaused) ? '⏸ Pause' : '▶ Play';
+      }
+    }
+    window.updateSingleAlwaysUI = updateSingleAlwaysUI;
+
+    function toggleSingleAlwaysPlay() {
+      appState.singleAlwaysPlay = !appState.singleAlwaysPlay;
+      updateSingleAlwaysUI();
+      showToast(appState.singleAlwaysPlay ? '🔁 Bật Always Play: lặp liên tục 1 câu/bài nhỏ!' : 'Đã tắt Always Play (1 câu).');
+    }
+
+    document.getElementById('globalSingleAlwaysBtn')?.addEventListener('click', toggleSingleAlwaysPlay);
+    document.getElementById('memSingleAlwaysBtn')?.addEventListener('click', toggleSingleAlwaysPlay);
+
+    document.getElementById('globalPrevBtn')?.addEventListener('click', () => {
+      if (appState.activeFieldPlaying) { document.getElementById('fieldPrevBtn')?.click(); return; }
+      if (appState.activeQaSegId) { document.getElementById('qaPrevBtn')?.click(); return; }
+      if (appState.activeMemSegId) { document.getElementById('memPrevBtn')?.click(); return; }
+      if (appState.activeVocabPlayGroupId) { document.getElementById('vocabPrevBtn')?.click(); return; }
+      document.getElementById('memPrevBtn')?.click() || document.getElementById('qaPrevBtn')?.click();
+    });
+
+    document.getElementById('globalNextBtn')?.addEventListener('click', () => {
+      if (appState.activeFieldPlaying) { document.getElementById('fieldNextBtn')?.click(); return; }
+      if (appState.activeQaSegId) { document.getElementById('qaNextBtn')?.click(); return; }
+      if (appState.activeMemSegId) { document.getElementById('memNextBtn')?.click(); return; }
+      if (appState.activeVocabPlayGroupId) { document.getElementById('vocabNextBtn')?.click(); return; }
+      document.getElementById('memNextBtn')?.click() || document.getElementById('qaNextBtn')?.click();
+    });
+
+    document.getElementById('globalPlayPauseBtn')?.addEventListener('click', () => {
+      if (appState.isPlaying) {
+        if (appState.isPaused) resumeCurrentPlayback();
+        else pauseCurrentPlayback();
+        updateSingleAlwaysUI();
+        return;
+      }
+      if (appState.activeTab === 'field') {
+        playFieldMemorizeLoop(appState.activeFieldIdx || 0);
+      } else {
+        const memBtn = document.getElementById('memMasterPlayPauseBtn');
+        const qaBtn = document.getElementById('qaMasterPlayPauseBtn');
+        if (memBtn) memBtn.click();
+        else if (qaBtn) qaBtn.click();
+      }
+      updateSingleAlwaysUI();
+    });
+
     document.getElementById('voiceSelect').addEventListener('change', (e) => {
       appState.selectedVoiceURI = e.target.value;
       appState.androidVoiceName = e.target.value;
-      showToast('Đã đổi giọng đọc!');
+      showToast('Đã đổi giọng Người đọc/Hỏi!');
     });
-    document.getElementById('testVoiceBtn').addEventListener('click', () => { stopAllAudio(); const tok = appState.audioToken; speakUtterance('Captain, is the emergency fire pump working properly right now?', 'en-US', appState.speechRate, tok); });
+    document.getElementById('responderVoiceSelect')?.addEventListener('change', (e) => {
+      appState.responderVoiceURI = e.target.value;
+      appState.responderAndroidVoiceName = e.target.value;
+      showToast('Đã đổi giọng Người trả lời!');
+    });
+    document.getElementById('testVoiceBtn').addEventListener('click', async () => {
+      stopAllAudio();
+      const tok = appState.audioToken;
+      await speakUtterance('Captain, is the emergency fire pump operational right now?', 'en-US', appState.speechRate, tok, { role: 'reader' });
+      if (tok === appState.audioToken) {
+        await sleepMs(350, tok);
+        await speakUtterance('Yes sir, we tested it this morning and pressure is normal.', 'en-US', appState.speechRate, tok, { role: 'responder' });
+      }
+    });
     updateAnkiStats();
     renderCurrentTab();
 
@@ -3019,7 +3164,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
       if (appState.fieldSubTab === 'pushback') {
         return [
           { en: item.t1En, vi: item.t1Vi, tag: 'Turn 1 (PSCO Chuẩn)' },
-          { en: item.t2En, vi: item.t2Vi, tag: 'Turn 2 (Crew Né/Đẩy)' },
+          { en: item.t2En, vi: item.t2Vi, tag: 'Turn 2 (Crew Né/Đẩy)', role: 'responder' },
           { en: item.t3En, vi: item.t3Vi, tag: 'Turn 3 (PSCO Chốt)' }
         ];
       }
@@ -3049,6 +3194,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           chunks.forEach((ch, cIdx) => {
             steps.push({
               type: 'chunk10',
+              role: p.role || 'reader',
               pill: 3,
               label: `3. Cụm ${cIdx + 1} (${p.tag}) · 10x: "${ch}"`,
               text: ch
@@ -3056,6 +3202,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
           });
           steps.push({
             type: 'sent3x',
+            role: p.role || 'reader',
             pill: 4,
             label: `4. Ghép câu (${p.tag}) · 3x + Dịch VI`,
             text: enS,
@@ -3131,7 +3278,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
 
           if (step.type === 'full_en') {
             updateFieldMemBarUI(sIdx, plan.length, 1, `🎧 Toàn mục EN: ${itemTitle}`);
-            const r = await speakUtterance(step.text, 'en-US', appState.speechRate || 0.75, token);
+            const r = await speakUtterance(step.text, 'en-US', appState.speechRate || 0.75, token, { role: step.role || 'reader' });
             if (r === false || appState.skipDelta !== 0) break;
             if (r === 'paused') { if (!(await waitIfPaused(token))) break; sIdx -= 1; continue; }
             if (!(await sleepMs(1800, token)) || appState.skipDelta !== 0) break;
@@ -3153,7 +3300,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
               if (appState.skipDelta !== 0 || appState.jumpToIndex !== null) break;
               const chunkRate = (rep === 1) ? 0.70 : 0.58;
               updateFieldMemBarUI(sIdx, plan.length, 3, `🔁 Cụm (${rep}/10 · ${chunkRate.toFixed(2)}x): "${step.text}"`);
-              const r = await speakUtterance(step.text, 'en-US', chunkRate, token);
+              const r = await speakUtterance(step.text, 'en-US', chunkRate, token, { role: step.role || 'reader' });
               if (r === false || appState.skipDelta !== 0) break;
               if (r === 'paused') { pausedChunk = true; break; }
               if (appState.jumpToIndex !== null) break;
@@ -3169,7 +3316,7 @@ const FIELD_SMALLTALK = [{"id": "st_1", "stage": 1, "stageLabel": "Chặng 1: L�
               if (!(await waitIfPaused(token))) break;
               if (appState.skipDelta !== 0 || appState.jumpToIndex !== null) break;
               updateFieldMemBarUI(sIdx, plan.length, 4, `🗣️ Ghép câu (${rep}/3): ${step.text}`);
-              const r = await speakUtterance(step.text, 'en-US', appState.speechRate || 0.75, token);
+              const r = await speakUtterance(step.text, 'en-US', appState.speechRate || 0.75, token, { role: step.role || 'reader' });
               if (r === false || appState.skipDelta !== 0) break;
               if (r === 'paused') { pausedSent = true; break; }
               if (appState.jumpToIndex !== null) break;
