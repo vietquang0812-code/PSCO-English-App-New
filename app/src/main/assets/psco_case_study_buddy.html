@@ -35,22 +35,23 @@
 
   <!-- Header -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-    <!-- Always-visible slim 1-row bar: Play/Pause + Timeline Timer + Setup Toggle -->
-    <div id="stickyMiniBar" class="max-w-6xl mx-auto px-2 sm:px-3 py-2 flex items-center justify-between gap-1 sm:gap-2">
-      <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
-        <span class="w-7 h-7 rounded-lg bg-teal-600 flex items-center justify-center shrink-0 text-sm">⚓</span>
-        <button id="miniPlayBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-[11px] sm:text-xs font-bold transition shadow-sm whitespace-nowrap">▶ Phát</button>
-        <button id="barPauseResumeBtn" type="button" class="hidden px-2 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-bold transition shadow-sm whitespace-nowrap">⏸ Tạm dừng</button>
-        <button id="stopAudioBtn" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">⏹ Dừng</button>
+    <!-- Slim 1-row top bar: Brand + Timer + Sleep + Settings Toggle -->
+    <div id="stickyMiniBar" class="max-w-6xl mx-auto px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-teal-600 flex items-center justify-center shrink-0 text-sm shadow-sm">⚓</span>
+        <span class="text-xs sm:text-sm font-bold tracking-tight truncate text-slate-100">PSCO Buddy</span>
+        <button id="miniPlayBtn" type="button" class="hidden"></button>
+        <button id="barPauseResumeBtn" type="button" class="hidden"></button>
+        <button id="stopAudioBtn" type="button" class="hidden"></button>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="headerStudyTimerBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 border border-teal-500/60 hover:bg-slate-700 text-teal-300 text-[11px] sm:text-xs font-mono font-bold transition flex items-center gap-1 whitespace-nowrap" title="Thời gian phiên học hiện tại (Bấm để xem Timeline)">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="headerStudyTimerBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-teal-500/60 hover:bg-slate-700 text-teal-300 text-xs font-mono font-bold transition flex items-center gap-1.5 whitespace-nowrap" title="Thời gian phiên học hiện tại (Bấm để xem Timeline)">
           <span id="headerTimerDot" class="w-2 h-2 rounded-full bg-slate-500 inline-block"></span>
           <span id="headerTimerText">⏱️ 00:00</span>
         </button>
         <div class="relative">
-          <button id="sleepTimerBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold transition flex items-center gap-1 whitespace-nowrap" title="Hẹn giờ tự động tắt audio">
+          <button id="sleepTimerBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 whitespace-nowrap" title="Hẹn giờ tự động tắt audio">
             <span>🌙</span>
             <span id="sleepTimerText">Hẹn tắt</span>
           </button>
@@ -74,17 +75,17 @@
             <button id="sleepCancelBtn" type="button" class="hidden w-full py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold transition">⏹ Hủy hẹn giờ</button>
           </div>
         </div>
-        <button id="toggleHeaderSetupBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">▲ Thu gọn</button>
+        <button id="toggleHeaderSetupBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold transition whitespace-nowrap">⚙️ Cài đặt</button>
       </div>
     </div>
 
-    <!-- Collapsible Setup & Navigation Drawer (auto-collapses on scroll down) -->
-    <div id="headerSetupDrawer" class="border-t border-slate-800/90">
-      <div class="max-w-6xl mx-auto px-3 py-2.5 space-y-2.5">
+    <!-- Collapsible Settings Drawer (collapsed by default, toggled via ⚙️ Cài đặt) -->
+    <div id="headerSetupDrawer" class="hidden border-t border-slate-800 bg-slate-950/60">
+      <div class="max-w-6xl mx-auto px-3 py-3 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 class="text-sm sm:text-base font-bold tracking-tight">PSCO Case Study Buddy — Effortless English</h1>
-            <p class="text-[11px] text-slate-300">30 Case Studies (#261–#290) · 10 Q&amp;A/đoạn · Giọng nam trầm ấm · Anki 10x</p>
+            <h1 class="text-sm font-bold tracking-tight text-white">PSCO Case Study Buddy — Effortless English</h1>
+            <p class="text-[11px] text-slate-400">30 Case Studies (#261–#290) · 10 Q&amp;A/đoạn · Giọng đôi Hỏi/Đáp · Anki 10x</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <select id="speedSelect" class="bg-slate-800 border border-slate-700 text-teal-300 text-xs rounded-lg px-2 py-1" aria-label="Tốc độ đọc">
@@ -93,8 +94,6 @@
               <option value="0.58">⚡ 0.58x</option>
               <option value="0.65">⚡ 0.65x</option>
               <option value="0.70">⚡ 0.70x</option>
-              <option value="0.55">0.55x (Rất chậm · Từ vựng)</option>
-              <option value="0.65">0.65x (Chậm rõ)</option>
               <option value="0.75" selected>⚡ 0.75x (Mặc định)</option>
               <option value="0.85">⚡ 0.85x</option>
               <option value="1.00">⚡ 1.00x (Chuẩn)</option>
@@ -102,39 +101,42 @@
               <option value="1.25">⚡ 1.25x</option>
             </select>
             <select id="pitchSelect" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs rounded-lg px-2 py-1" aria-label="Tông giọng">
-              <option value="0.65">🎵 Nam trầm sâu (0.65)</option>
-              <option value="0.76" selected>🎵 Nam trầm ấm (0.76)</option>
-              <option value="0.86">🎵 Nam vừa (0.86)</option>
-              <option value="0.98">🎵 Tự nhiên (0.98)</option>
+              <option value="0.65">🎵 Trầm sâu (0.65)</option>
+              <option value="0.76">🎵 Trầm ấm (0.76)</option>
+              <option value="0.88" selected>🎵 Tự nhiên (0.88)</option>
+              <option value="0.98">🎵 Sáng rõ (0.98)</option>
             </select>
             <select id="pauseGapSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1" aria-label="Thời gian ngắt quãng">
               <option value="1500">Nghỉ 1.5s</option>
               <option value="2500" selected>Nghỉ 2.5s</option>
               <option value="3500">Nghỉ 3.5s</option>
             </select>
-            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/70 border border-slate-700 rounded-xl px-2 py-1">
-              <label for="voiceSelect" class="text-[11px] font-bold text-teal-300 whitespace-nowrap">1. Người hỏi:</label>
-              <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-200 text-xs rounded-lg px-2 py-1 max-w-[145px]" aria-label="Chọn giọng người hỏi"><option value="">🎙️ Đang tải giọng...</option></select>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/70 border border-slate-700 rounded-xl px-2 py-1">
-              <label for="responderVoiceSelect" class="text-[11px] font-bold text-amber-300 whitespace-nowrap">2. Người trả lời:</label>
-              <select id="responderVoiceSelect" class="bg-slate-800 border border-slate-700 text-amber-200 text-xs rounded-lg px-2 py-1 max-w-[155px]" aria-label="Chọn giọng người trả lời"><option value="">💬 Đang tải giọng...</option></select>
-            </div>
-            <button id="testVoiceBtn" type="button" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-medium transition" title="Nghe thử giọng đang chọn">🔊 Thử</button>
-            <button id="expressiveBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" title="Bật/Tắt đọc có nhấn nhá, lên xuống giọng">🎭 Nhấn nhá: BẬT</button>
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1">
+            <label for="voiceSelect" class="text-[11px] font-bold text-teal-300 whitespace-nowrap">1. Người hỏi:</label>
+            <select id="voiceSelect" class="bg-slate-800 border border-slate-700 text-teal-200 text-xs rounded-lg px-2 py-1 max-w-[145px]" aria-label="Chọn giọng người hỏi"><option value="">🎙️ Đang tải...</option></select>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1">
+            <label for="responderVoiceSelect" class="text-[11px] font-bold text-amber-300 whitespace-nowrap">2. Người trả lời:</label>
+            <select id="responderVoiceSelect" class="bg-slate-800 border border-slate-700 text-amber-200 text-xs rounded-lg px-2 py-1 max-w-[155px]" aria-label="Chọn giọng người trả lời"><option value="">💬 Đang tải...</option></select>
+          </div>
+          <button id="testVoiceBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold transition" title="Nghe thử giọng đôi Hỏi/Đáp">🔊 Thử giọng</button>
+          <button id="expressiveBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" title="Bật/Tắt đọc có nhấn nhá, lên xuống giọng">🎭 Nhấn nhá: BẬT</button>
+        </div>
       </div>
+    </div>
 
-      <div class="bg-slate-800/70 border-t border-slate-800">
-        <nav class="max-w-6xl mx-auto px-3 py-1.5 flex gap-1.5 overflow-x-auto" aria-label="Main navigation">
-          <button data-tab="cases" type="button" class="nav-tab tab-active px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📘</span> 30 Case Studies (A.J. Hoge)</button>
-          <button data-tab="anki" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>🃏</span> Anki Cụm từ (<span id="ankiDueBadge">0</span>)</button>
-          <button data-tab="vocab" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📚</span> Nhóm Từ vựng (5 từ/nhóm)</button>
-          <button data-tab="field" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>⚡</span> Thực chiến Hiện trường</button>
-          <button data-tab="stats" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📊</span> Timeline &amp; Thống kê</button>
-        </nav>
-      </div>
+    <!-- Always-visible Navigation Tabs -->
+    <div class="bg-slate-800/80 border-t border-slate-800">
+      <nav class="max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 flex gap-1.5 overflow-x-auto" aria-label="Main navigation">
+        <button data-tab="cases" type="button" class="nav-tab tab-active px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📘</span> 30 Case Studies (A.J. Hoge)</button>
+        <button data-tab="anki" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>🃏</span> Anki Cụm từ (<span id="ankiDueBadge">0</span>)</button>
+        <button data-tab="vocab" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📚</span> Nhóm Từ vựng (5 từ/nhóm)</button>
+        <button data-tab="field" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>⚡</span> Thực chiến Hiện trường</button>
+        <button data-tab="stats" type="button" class="nav-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5"><span>📊</span> Timeline &amp; Thống kê</button>
+      </nav>
     </div>
   </header>
 
@@ -153,26 +155,33 @@
   </div>
 
   <!-- Live Playback Status Bar -->
-  <div id="playbackBar" class="hidden bg-slate-900 border-b border-amber-500/40 text-white px-4 py-2.5">
+  <div id="playbackBar" class="hidden bg-slate-900 border-b border-amber-500/40 text-white px-3 sm:px-4 py-2.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
         <span class="font-bold text-amber-400" id="playbackLabel">Đang phát:</span>
         <span id="ankiRepeatBadge" class="hidden px-2 py-0.5 rounded-full bg-teal-700 text-white font-bold">Lặp 1/10</span>
-        <span id="stepPill1" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">1. Đọc EN</span>
-        <span class="text-slate-500">→</span>
-        <span id="stepPill2" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">2. Dịch VI</span>
-        <span class="text-slate-500">→</span>
-        <span id="stepPill3" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">3. Lặp / Đọc lại</span>
-        <span class="text-slate-500">→</span>
-        <span id="stepPill4" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">4. Ngắt quãng / Q&amp;A</span>
-        <span class="text-slate-500">→</span>
-        <span id="stepPill5" class="px-2 py-0.5 rounded-full font-semibold step-pill-idle">5. Đọc 3 từ</span>
+        <div class="flex flex-wrap items-center gap-1">
+          <span id="stepPill1" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">1. Hỏi</span>
+          <span id="stepPill2" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">2. Nghỉ</span>
+          <span id="stepPill3" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">3. Đáp</span>
+          <span id="stepPill4" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">4. Chuyển</span>
+          <span id="stepPill5" class="px-1.5 py-0.5 rounded-full font-semibold step-pill-idle">5. Dịch</span>
+        </div>
       </div>
-      <button id="barStopBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">⏹ Dừng</button>
+      <button id="barStopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">⏹ Dừng</button>
     </div>
 
-    <!-- Live Karaoke Subtitle Box (Question + Answer + Vietnamese Translation) -->
-    <div id="karaokeBox" class="hidden max-w-6xl mx-auto mt-2.5 pt-2.5 border-t border-slate-700/80 space-y-2">
+    <!-- Live Karaoke Subtitle Box (Grammar + Question + Answer + Vietnamese Translation) -->
+    <div id="karaokeBox" class="hidden max-w-6xl mx-auto mt-2 pt-2 border-t border-slate-700/80 space-y-2">
+      <!-- Grammar Analysis prominently placed right above Question/Answer -->
+      <div id="karaokeGrammarWrap" class="p-2.5 rounded-xl bg-indigo-950/75 border border-indigo-400/50 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">📖 Ngữ pháp câu đang đọc</span>
+          <button id="toggleKaraokeGrammarBtn" type="button" class="px-2 py-0.5 rounded bg-indigo-800/80 hover:bg-indigo-700 text-[10px] font-bold text-indigo-100 transition">Ẩn/Hiện</button>
+        </div>
+        <div id="karaokeGrammarBody" class="text-xs text-slate-100 space-y-1 leading-relaxed"></div>
+      </div>
+
       <div id="karaokeLine1Wrap" class="p-2.5 sm:p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1 transition-all">
         <div class="flex items-center justify-between gap-2">
           <span id="karaokeLabel1" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">❓ Câu hỏi</span>
@@ -189,14 +198,6 @@
         </div>
         <div id="karaokeText2" class="text-base sm:text-lg font-bold leading-relaxed text-slate-200"></div>
         <div id="karaokeVi2" class="text-sm sm:text-base text-teal-200/90 leading-snug italic"></div>
-      </div>
-
-      <div id="karaokeGrammarWrap" class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-500/40 space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">📖 Ngữ pháp câu đang đọc (-ing / -ed / Trợ ĐT / Tính từ)</span>
-          <button id="toggleKaraokeGrammarBtn" type="button" class="px-2 py-0.5 rounded bg-indigo-800/80 hover:bg-indigo-700 text-[10px] font-bold text-indigo-100 transition">Ẩn/Hiện</button>
-        </div>
-        <div id="karaokeGrammarBody" class="text-xs text-slate-200 space-y-1 leading-relaxed"></div>
       </div>
     </div>
   </div>
@@ -952,24 +953,45 @@ let _karaokeWordTimer = null;
       const words = s.replace(/[?!.,;:"'()]/g, ' ').split(/\s+/).filter(Boolean);
       const lower = words.map(w => w.toLowerCase());
 
-      // 1. Auxiliary verbs
+      // 1. Wh-word + Auxiliary / Modal / Passive
       const auxHits = [];
+      const whMap = { when: 'Khi nào', what: 'Cái gì', why: 'Tại sao', how: 'Như thế nào', where: 'Ở đâu', who: 'Ai', which: 'Cái nào' };
+      if (whMap[lower[0]] && ['did', 'do', 'does', 'was', 'were', 'is', 'are', 'will', 'can', 'must', 'should'].includes(lower[1])) {
+        auxHits.push(`<b>${words[0]} ${words[1]}</b> (${whMap[lower[0]]} + trợ ĐT <i>${lower[1]}</i> → động từ chính giữ nguyên thể)`);
+      }
       for (let i = 0; i < lower.length; i++) {
         const w = lower[i];
         const next = lower[i + 1] || '';
         if ((w === 'did' || w === 'do' || w === 'does') && i === 0) {
           auxHits.push(`<b>${words[i]}</b> (trợ động từ đầu câu hỏi → động từ chính giữ nguyên thể)`);
         } else if (['is', 'are', 'was', 'were', 'be', 'been'].includes(w) && /(ed|en|held|kept|made|found|shown|left|paid|sent|built|written|spoken|taken|given|broken|driven|detained|rectified|cleared|expired)$/.test(next)) {
-          auxHits.push(`<b>${words[i]} ${words[i + 1]}</b> (bị động <i>be + V3/ed</i>)`);
+          auxHits.push(`<b>${words[i]} ${words[i + 1]}</b> (câu bị động <i>be + V3/ed</i>)`);
         } else if (['have', 'has', 'had'].includes(w) && i + 1 < lower.length) {
           auxHits.push(`<b>${words[i]}</b> (trợ động từ thì hoàn thành)`);
         } else if (['must', 'should', 'can', 'cannot', 'will', 'would', 'may'].includes(w)) {
-          auxHits.push(`<b>${words[i]}</b> (động từ khuyết thiếu + V nguyên thể)`);
+          auxHits.push(`<b>${words[i]}</b> (khuyết thiếu + V nguyên thể)`);
         }
       }
-      if (auxHits.length) notes.push(`🔹 <b>Trợ ĐT / Bị động:</b> ${[...new Set(auxHits)].slice(0, 3).join('; ')}`);
+      if (auxHits.length) notes.push(`🔹 <b>Trợ ĐT / Bị động:</b> ${[...new Set(auxHits)].slice(0, 2).join('; ')}`);
 
-      // 2. -ing words
+      // 2. Irregular past verbs (V2/V3)
+      const irrPastMap = {
+        held: 'hold (giữ/lưu giữ)', kept: 'keep (duy trì/giữ)', made: 'make (tạo/lập)', found: 'find (phát hiện)',
+        took: 'take (thực hiện)', taken: 'take (được thực hiện)', gave: 'give (đưa/cấp)', given: 'give (được cấp)',
+        wrote: 'write (ghi)', written: 'write (được ghi)', spoke: 'speak (nói)', went: 'go (đi)', came: 'come (đến)',
+        saw: 'see (thấy)', knew: 'know (biết)', understood: 'understand (hiểu)', withdrew: 'withdraw (rút lại)',
+        upheld: 'uphold (giữ nguyên quyết định)', sent: 'send (gửi)', left: 'leave (rời đi)', paid: 'pay (trả)',
+        built: 'build (đóng tàu)', broke: 'break (hỏng)', broken: 'break (bị hỏng)', lost: 'lose (mất)'
+      };
+      const irrHits = [];
+      for (let i = 0; i < lower.length; i++) {
+        if (irrPastMap[lower[i]]) {
+          irrHits.push(`<b>${words[i]}</b> (bất quy tắc của <i>${irrPastMap[lower[i]]}</i>)`);
+        }
+      }
+      if (irrHits.length) notes.push(`🟣 <b>Động từ bất quy tắc:</b> ${[...new Set(irrHits)].slice(0, 2).join('; ')}`);
+
+      // 3. -ing words
       const ingHits = [];
       for (let i = 0; i < lower.length; i++) {
         const w = lower[i];
@@ -978,17 +1000,17 @@ let _karaokeWordTimer = null;
           if (['recommend', 'recommended', 'avoid', 'keep', 'consider', 'without', 'before', 'after', 'by', 'for', 'of', 'in', 'or'].includes(prev)) {
             ingHits.push(`<b>${words[i]}</b> (danh động từ V-ing sau <i>${prev}</i>)`);
           } else if (['is', 'are', 'was', 'were', 'being'].includes(prev)) {
-            ingHits.push(`<b>${words[i]}</b> (thì tiếp diễn <i>be + V-ing</i>)`);
+            ingHits.push(`<b>${words[i]}</b> (tiếp diễn <i>be + V-ing</i>)`);
           } else if (i + 1 < lower.length && !['the', 'a', 'an', 'to', 'of', 'in', 'on', 'under', 'for', 'with'].includes(lower[i + 1])) {
-            ingHits.push(`<b>${words[i]}</b> (tính từ chủ động / cụm V-ing bổ nghĩa cho <i>${words[i + 1]}</i>)`);
+            ingHits.push(`<b>${words[i]}</b> (tính từ chủ động / V-ing bổ nghĩa <i>${words[i + 1]}</i>)`);
           } else {
             ingHits.push(`<b>${words[i]}</b> (danh động từ V-ing)`);
           }
         }
       }
-      if (ingHits.length) notes.push(`🔸 <b>Đuôi -ing:</b> ${[...new Set(ingHits)].slice(0, 3).join('; ')}`);
+      if (ingHits.length) notes.push(`🔸 <b>Đuôi -ing:</b> ${[...new Set(ingHits)].slice(0, 2).join('; ')}`);
 
-      // 3. -ed words
+      // 4. -ed words
       const edHits = [];
       for (let i = 0; i < lower.length; i++) {
         const w = lower[i];
@@ -1004,8 +1026,17 @@ let _karaokeWordTimer = null;
           }
         }
       }
-      if (edHits.length) notes.push(`🟢 <b>Đuôi -ed:</b> ${[...new Set(edHits)].slice(0, 3).join('; ')}`);
+      if (edHits.length) notes.push(`🟢 <b>Đuôi -ed:</b> ${[...new Set(edHits)].slice(0, 2).join('; ')}`);
 
+      // 5. Fallback key preposition / convention phrase if nothing else matched
+      if (!notes.length) {
+        const prepMatch = s.match(/\b(on \d{1,2}\s+[A-Za-z]+|under [A-Z][A-Za-z0-9\s-]+|before [a-z]+|until [a-z]+)\b/i);
+        if (prepMatch) {
+          notes.push(`📌 <b>Cụm giới từ:</b> <b>${prepMatch[1]}</b> (chỉ thời gian / căn cứ công ước)`);
+        } else {
+          notes.push(`📌 <b>Cấu trúc chuẩn:</b> Chủ ngữ + Động từ chính + Tân ngữ (câu trần thuật/hỏi trực tiếp).`);
+        }
+      }
       return notes;
     }
 
@@ -3033,7 +3064,6 @@ let _karaokeWordTimer = null;
       const drawer = document.getElementById('headerSetupDrawer');
       const toggleBtn = document.getElementById('toggleHeaderSetupBtn');
       const miniPlayBtn = document.getElementById('miniPlayBtn');
-      let manualOverride = null; // null = auto by scroll, true = pinned open, false = pinned closed
 
       function setHeaderExpanded(expanded) {
         if (!drawer || !toggleBtn) return;
@@ -3046,29 +3076,12 @@ let _karaokeWordTimer = null;
         }
       }
 
+      setHeaderExpanded(false);
+
       toggleBtn?.addEventListener('click', () => {
         const isCurrentlyHidden = drawer.classList.contains('hidden');
-        manualOverride = isCurrentlyHidden;
         setHeaderExpanded(isCurrentlyHidden);
       });
-
-      window.addEventListener('scroll', () => {
-        const y = window.scrollY || window.pageYOffset || 0;
-        if (y > 85) {
-          if (manualOverride !== true) {
-            setHeaderExpanded(false);
-          }
-          if (y > 140 && manualOverride === true) {
-            // Reset override after significant further scrolling so screen stays roomy
-            manualOverride = null;
-          }
-        } else if (y <= 15) {
-          if (manualOverride !== false) {
-            setHeaderExpanded(true);
-          }
-          manualOverride = null;
-        }
-      }, { passive: true });
 
       miniPlayBtn?.addEventListener('click', () => {
         if (appState.isPlaying) {
